@@ -2,7 +2,7 @@
 
 Website multipage HTML/CSS/JavaScript untuk Moon Launcher, siap di-deploy ke Vercel tanpa build command. Halaman publik mengambil versi, tanggal, changelog, dan installer langsung dari GitHub Releases `moonlaunchermc/moonlauncher`.
 
-Windows dan Linux tersedia untuk diunduh. Android berstatus **in development** dan tidak ditawarkan sebagai unduhan di website, meskipun repositori publik mungkin masih berisi APK beta lama.
+Windows, Linux, dan Android tersedia untuk diunduh dari halaman website; rilis Android dapat berstatus beta dan menargetkan arsitektur ARM64.
 
 ## Pages
 

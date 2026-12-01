@@ -2,7 +2,8 @@
   const repository = "moonlaunchermc/moonlauncher";
   const platformRules = {
     windows: /\.exe$/i,
-    linux: /\.appimage$/i
+    linux: /\.appimage$/i,
+    android: /\.apk$/i
   };
   const menuButton = document.querySelector(".menu-toggle");
   const navigation = document.querySelector(".main-nav");
