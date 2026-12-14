@@ -178,6 +178,207 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .faq-item summary { transition: color .2s ease; }.faq-item summary:hover { color: #d7c6ff; }.faq-item[open] { border-color: rgba(168,133,255,.32); }.faq-answer { animation: answer-in .24s ease both; }
 @keyframes answer-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
 
+::selection {
+  background: rgba(168, 85, 247, .4);
+  color: #fff;
+}
+
+.site-header {
+  box-shadow: 0 8px 28px rgba(4, 2, 13, .2);
+}
+
+.header-inner {
+  max-width: 1280px;
+}
+
+.main-nav a[aria-current="page"] {
+  color: #fff;
+}
+
+.main-nav a[aria-current="page"]::after {
+  background: linear-gradient(90deg, #c084fc, #8b5cf6);
+}
+
+.hero {
+  isolation: isolate;
+}
+
+.hero::after {
+  position: absolute;
+  z-index: -1;
+  inset: auto -12% -25% 7%;
+  height: 48%;
+  content: "";
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(106, 49, 172, .2), transparent 68%);
+  filter: blur(24px);
+  pointer-events: none;
+}
+
+.hero-platforms span {
+  min-height: 29px;
+  padding: 0 10px;
+  border: 1px solid rgba(210, 185, 255, .13);
+  border-radius: 999px;
+  background: rgba(24, 17, 40, .65);
+}
+
+.world-stage {
+  filter: drop-shadow(0 18px 34px rgba(4, 2, 13, .3));
+}
+
+.band-inner {
+  max-width: 1100px;
+}
+
+.section-heading {
+  margin-bottom: 35px;
+}
+
+.feature-card,
+.platform-card,
+.surface-card,
+.release-card,
+.faq-item,
+.about-panel,
+.loader {
+  backdrop-filter: blur(14px);
+}
+
+.feature-card h3,
+.surface-card h2,
+.surface-card h3,
+.about-panel h2 {
+  color: #f3edff;
+}
+
+.feature-card p,
+.surface-card p,
+.about-panel p,
+.why-item p {
+  color: #c1b9d1;
+}
+
+.platform-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.platform-card::before,
+.feature-card::before {
+  position: absolute;
+  top: 0;
+  right: 12%;
+  left: 12%;
+  height: 1px;
+  content: "";
+  background: linear-gradient(90deg, transparent, rgba(210, 170, 255, .42), transparent);
+  pointer-events: none;
+}
+
+.feature-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.release-state {
+  padding: 9px 13px;
+  border: 1px solid rgba(208, 183, 255, .14);
+  border-radius: 999px;
+  background: rgba(23, 16, 40, .75);
+}
+
+.release-state::before {
+  background: #b879ff;
+}
+
+.release-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.release-assets a {
+  border-radius: 8px;
+  background: rgba(126, 65, 194, .1);
+}
+
+.doc-section {
+  backdrop-filter: blur(10px);
+}
+
+.doc-section h3 {
+  color: #e0ccff;
+}
+
+.doc-section a,
+.faq-answer a,
+.doc-nav a {
+  color: #d0a8ff;
+}
+
+.docs-sidebar a.active {
+  box-shadow: inset 2px 0 #b879ff;
+}
+
+.faq-item[open] {
+  background: linear-gradient(145deg, rgba(36, 24, 59, .96), rgba(17, 12, 31, .94));
+}
+
+.about-secondary {
+  margin-top: 16px;
+}
+
+.tech-item span:first-child {
+  color: #eee7fb;
+}
+
+.cta .button {
+  flex: none;
+}
+
+.site-footer {
+  position: relative;
+}
+
+.site-footer::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  content: "";
+  background: linear-gradient(90deg, transparent, rgba(187, 132, 255, .35), transparent);
+}
+
+@media (max-width: 780px) {
+  .main-nav {
+    box-shadow: 0 18px 30px rgba(4, 2, 13, .4);
+  }
+
+  .main-nav a:not(.nav-download)::after {
+    display: none;
+  }
+
+  .main-nav a[aria-current="page"] {
+    border-radius: 8px;
+    background: rgba(139, 92, 246, .12);
+  }
+
+  .hero-platforms span {
+    min-height: 27px;
+  }
+
+  .band-inner {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero::after {
+    filter: none;
+  }
+}
+
 /* Shared cosmic glass theme inspired by the Moon Launcher dashboard reference. */
 :root {
   --bg: #090614;
