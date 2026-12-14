@@ -23,8 +23,9 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const { ADMIN_PASSWORD, GITHUB_APP_ID, GITHUB_INSTALLATION_ID, GITHUB_APP_PRIVATE_KEY } = process.env;
-  if (!ADMIN_PASSWORD || !GITHUB_APP_ID || !GITHUB_INSTALLATION_ID || !GITHUB_APP_PRIVATE_KEY) {
+  const { ADMIN_PASSWORD, GITHUB_TOKEN, GITHUB_APP_ID, GITHUB_INSTALLATION_ID, GITHUB_APP_PRIVATE_KEY } = process.env;
+  const hasAppCredentials = GITHUB_APP_ID && GITHUB_INSTALLATION_ID && GITHUB_APP_PRIVATE_KEY;
+  if (!ADMIN_PASSWORD || (!GITHUB_TOKEN && !hasAppCredentials)) {
     return res.status(503).json({ error: "Panel admin belum dikonfigurasi di environment Vercel." });
   }
 
@@ -32,6 +33,29 @@ module.exports = async function handler(req, res) {
   const expected = Buffer.from(ADMIN_PASSWORD);
   if (provided.length !== expected.length || !crypto.timingSafeEqual(provided, expected)) {
     return res.status(401).json({ error: "Kata sandi admin tidak cocok." });
+  }
+
+  if (GITHUB_TOKEN) {
+    try {
+      const response = await fetch(`https://api.github.com/repos/${repository}`, {
+        headers: {
+          Accept: "application/vnd.github+json",
+          Authorization: `Bearer ${GITHUB_TOKEN}`,
+          "X-GitHub-Api-Version": "2022-11-28"
+        }
+      });
+
+      if (!response.ok) {
+        return res.status(502).json({ error: "GitHub token tidak valid atau tidak memiliki akses ke repositori launcher." });
+      }
+
+      return res.status(200).json({
+        token: GITHUB_TOKEN,
+        expiresAt: new Date(Date.now() + 60 * 60 * 1000).toISOString()
+      });
+    } catch {
+      return res.status(502).json({ error: "Tidak dapat memverifikasi GitHub token. Coba lagi." });
+    }
   }
 
   try {
