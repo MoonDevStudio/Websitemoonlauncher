@@ -6,7 +6,7 @@ Windows, Linux, and Android builds are available from the website. Android is a 
 
 ## Pages
 
-- `/` — Home
+- `/home` — Home (canonical URL remains `/`)
 - `/features` — feature status by platform
 - `/download` — real GitHub release assets only
 - `/documentation` — searchable installation, game management, modding, account, and troubleshooting guide

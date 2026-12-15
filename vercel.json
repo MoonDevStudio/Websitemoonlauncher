@@ -1,5 +1,17 @@
 {
+  "redirects": [
+    { "source": "/index.html", "destination": "/home", "permanent": true },
+    { "source": "/features.html", "destination": "/features", "permanent": true },
+    { "source": "/download.html", "destination": "/download", "permanent": true },
+    { "source": "/docs.html", "destination": "/documentation", "permanent": true },
+    { "source": "/changelog.html", "destination": "/changelog", "permanent": true },
+    { "source": "/faq.html", "destination": "/faq", "permanent": true },
+    { "source": "/about.html", "destination": "/about", "permanent": true },
+    { "source": "/brand.html", "destination": "/brand", "permanent": true },
+    { "source": "/admin/index.html", "destination": "/admin", "permanent": true }
+  ],
   "rewrites": [
+    { "source": "/home", "destination": "/index.html" },
     { "source": "/admin", "destination": "/admin/index.html" },
     { "source": "/brand", "destination": "/brand.html" },
     { "source": "/brand.md", "destination": "/BRAND.md" },
