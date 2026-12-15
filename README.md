@@ -13,6 +13,7 @@ Windows, Linux, dan Android tersedia untuk diunduh dari halaman website; rilis A
 - `/changelog.html` — published release history
 - `/faq.html` — accessible native FAQ disclosures
 - `/about.html` — project background and independent-project disclaimer
+- `/brand` — live design system; `/brand.md` serves the full brand standard
 - `/admin/` — protected release upload dashboard
 
 Shared presentation and behavior live in `assets/site.css` and `assets/site.js`. Product claims follow the public launcher README; unverified mod-loader support is not shown as confirmed.
@@ -33,15 +34,17 @@ When browser automation is unavailable, start the local server above and open `h
 
 ## Deploy to Vercel
 
-Import this repository into Vercel, use the **Other** framework preset, and leave the build command empty. Vercel serves the static pages and deploys the Node.js handlers under `api/`. No custom domain or DNS changes are required. The robots and sitemap routes use Vercel's assigned project URL automatically.
+Import this repository into Vercel, use the **Other** framework preset, and leave the build command empty. Vercel serves the static pages and deploys the Node.js handlers under `api/`. The production domain is `moonlauncher.devs.surf`; the robots and sitemap routes publish that domain as the canonical host.
 
 ## Configure admin uploads
 
-Create a GitHub App and install it only on `moonlaunchermc/moonlauncher`. Give it **Contents: Read and write** permission. Add these environment variables to Vercel, then redeploy:
+Choose one GitHub authentication method. Add the required variables to Vercel's **Production** environment, then redeploy.
+
+For the simpler setup, create a fine-grained personal access token limited to `moonlaunchermc/moonlauncher` with **Contents: Read and write** permission. Set:
 
 - `ADMIN_PASSWORD`: a unique, strong panel password.
-- `GITHUB_APP_ID`: the GitHub App ID.
-- `GITHUB_INSTALLATION_ID`: the App installation ID on the launcher repository.
-- `GITHUB_APP_PRIVATE_KEY`: the PEM private key. Store it only in Vercel, never in the website or Git.
+- `GITHUB_TOKEN`: the fine-grained token. Store it only in Vercel, never in the website or Git. Use an expiration date and revoke it if it is no longer needed.
 
-The server issues short-lived installation tokens restricted to the launcher repository and Contents permission. The browser uploads files directly to a selected GitHub Release draft, avoiding serverless request-size limits. Publish the release from the admin panel to make assets public. GitHub's maximum release asset size is 2 GB per file.
+The token is held in browser memory only while the admin session is active, so use the narrowest repository permission available. Alternatively, create a GitHub App installed only on `moonlaunchermc/moonlauncher` with **Contents: Read and write**, and set `ADMIN_PASSWORD`, `GITHUB_APP_ID`, `GITHUB_INSTALLATION_ID`, and `GITHUB_APP_PRIVATE_KEY` instead. App mode issues short-lived installation tokens.
+
+The browser uploads files directly to a selected GitHub Release draft, avoiding serverless request-size limits. Publish the release from the admin panel to make assets public. GitHub's maximum release asset size is 2 GB per file.

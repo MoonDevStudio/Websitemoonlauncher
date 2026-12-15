@@ -47,12 +47,12 @@
     const closeMenu = () => {
       navigation.classList.remove("open");
       menuButton.setAttribute("aria-expanded", "false");
-      menuButton.setAttribute("aria-label", "Buka menu");
+      menuButton.setAttribute("aria-label", "Open menu");
     };
     menuButton.addEventListener("click", () => {
       const isOpen = menuButton.getAttribute("aria-expanded") === "true";
       menuButton.setAttribute("aria-expanded", String(!isOpen));
-      menuButton.setAttribute("aria-label", isOpen ? "Buka menu" : "Tutup menu");
+      menuButton.setAttribute("aria-label", isOpen ? "Open menu" : "Close menu");
       navigation.classList.toggle("open", !isOpen);
     });
     navigation.addEventListener("click", event => {
@@ -74,6 +74,8 @@
   if (search) {
     const sections = [...document.querySelectorAll(".doc-section")];
     const status = document.querySelector("[data-search-status]");
+    const defaultSearchStatus = `Search ${sections.length} topics across this guide`;
+    if (status) status.textContent = defaultSearchStatus;
     search.addEventListener("input", () => {
       const term = search.value.trim().toLocaleLowerCase();
       let visible = 0;
@@ -82,10 +84,15 @@
         section.hidden = !matches;
         if (matches) visible++;
       });
-      if (status) status.textContent = term ? `${visible} bagian ditemukan` : "Cari topik dokumentasi";
+      if (status) status.textContent = term
+        ? `${visible} ${visible === 1 ? "topic" : "topics"} found`
+        : defaultSearchStatus;
     });
     document.querySelectorAll(".docs-sidebar a").forEach(link => {
       link.addEventListener("click", () => {
+        search.value = "";
+        sections.forEach(section => { section.hidden = false; });
+        if (status) status.textContent = defaultSearchStatus;
         document.querySelectorAll(".docs-sidebar a").forEach(item => item.classList.remove("active"));
         link.classList.add("active");
       });
