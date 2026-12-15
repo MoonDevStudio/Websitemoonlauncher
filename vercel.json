@@ -3,6 +3,12 @@
     { "source": "/admin", "destination": "/admin/index.html" },
     { "source": "/brand", "destination": "/brand.html" },
     { "source": "/brand.md", "destination": "/BRAND.md" },
+    { "source": "/features", "destination": "/features.html" },
+    { "source": "/download", "destination": "/download.html" },
+    { "source": "/documentation", "destination": "/docs.html" },
+    { "source": "/changelog", "destination": "/changelog.html" },
+    { "source": "/faq", "destination": "/faq.html" },
+    { "source": "/about", "destination": "/about.html" },
     { "source": "/robots.txt", "destination": "/api/robots" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" }
   ]

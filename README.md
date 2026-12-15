@@ -7,12 +7,12 @@ Windows, Linux, dan Android tersedia untuk diunduh dari halaman website; rilis A
 ## Pages
 
 - `/` — Home
-- `/features.html` — feature status by platform
-- `/download.html` — real GitHub release assets only
-- `/docs.html` — searchable installation, game management, modding, account, and troubleshooting guide
-- `/changelog.html` — published release history
-- `/faq.html` — accessible native FAQ disclosures
-- `/about.html` — project background and independent-project disclaimer
+- `/features` — feature status by platform
+- `/download` — real GitHub release assets only
+- `/documentation` — searchable installation, game management, modding, account, and troubleshooting guide
+- `/changelog` — published release history
+- `/faq` — accessible native FAQ disclosures
+- `/about` — project background and independent-project disclaimer
 - `/brand` — live design system; `/brand.md` serves the full brand standard
 - `/admin/` — protected release upload dashboard
 
