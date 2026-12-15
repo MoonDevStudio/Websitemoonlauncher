@@ -1,6 +1,6 @@
 # Moon Launcher Website
 
-Moon Launcher is a multi-page HTML, CSS, and JavaScript website that deploys to Vercel without a build command. Public pages fetch versions, dates, changelogs, and installers directly from GitHub Releases for `moonlaunchermc/moonlauncher`.
+Moon Launcher is a multi-page HTML, CSS, and JavaScript website that deploys to Vercel without a build command. Public pages load versions, dates, changelogs, and installers through server-side Vercel functions that access GitHub Releases for `moonlaunchermc/moonlauncher`.
 
 Windows, Linux, and Android builds are available from the website. Android is a beta build, with published ARM64 and ARMv7 APK assets.
 
@@ -40,11 +40,11 @@ Import this repository into Vercel, use the **Other** framework preset, and leav
 
 Choose one GitHub authentication method. Add the required variables to Vercel's **Production** environment, then redeploy.
 
-For the simpler setup, create a fine-grained personal access token limited to `moonlaunchermc/moonlauncher` with **Contents: Read and write** permission. Set:
+The release listing and download endpoints read `GITHUB_TOKEN` in Vercel; existing `MOON_GITHUB_TOKEN` or `moon_github_token` variables are also supported. Create a fine-grained personal access token limited to `moonlaunchermc/moonlauncher` with **Contents: Read-only** permission for downloads. If the admin dashboard must upload and publish releases too, it needs **Contents: Read and write**. Set:
 
-- `ADMIN_PASSWORD`: a unique, strong panel password.
 - `GITHUB_TOKEN`: the fine-grained token. Store it only in Vercel, never in the website or Git. Use an expiration date and revoke it if it is no longer needed.
+- `ADMIN_PASSWORD`: a unique, strong panel password (only required for admin uploads).
 
-The token is held in browser memory only while the admin session is active, so use the narrowest repository permission available. Alternatively, create a GitHub App installed only on `moonlaunchermc/moonlauncher` with **Contents: Read and write**, and set `ADMIN_PASSWORD`, `GITHUB_APP_ID`, `GITHUB_INSTALLATION_ID`, and `GITHUB_APP_PRIVATE_KEY` instead. App mode issues short-lived installation tokens.
+Public release pages receive published release metadata; private release assets are streamed through a Vercel function. Alternatively, the admin dashboard can use a GitHub App installed only on `moonlaunchermc/moonlauncher` with **Contents: Read and write**, and set `ADMIN_PASSWORD`, `GITHUB_APP_ID`, `GITHUB_INSTALLATION_ID`, and `GITHUB_APP_PRIVATE_KEY`.
 
 The browser uploads files directly to a selected GitHub Release draft, avoiding serverless request-size limits. Publish the release from the admin panel to make assets public. GitHub's maximum release asset size is 2 GB per file.

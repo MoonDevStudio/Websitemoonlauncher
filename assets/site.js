@@ -1,5 +1,4 @@
 (() => {
-  const repository = "moonlaunchermc/moonlauncher";
   const platformRules = {
     windows: /\.exe$/i,
     linux: /\.appimage$/i,
@@ -107,10 +106,11 @@
   const downloadIcon = makeIcon("M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3");
 
   async function getReleases() {
-    const response = await fetch(`https://api.github.com/repos/${repository}/releases?per_page=30`, {
-      headers: { Accept: "application/vnd.github+json" }
-    });
-    if (!response.ok) throw new Error(`GitHub API ${response.status}`);
+    const response = await fetch("/api/releases");
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.error || `Release service ${response.status}`);
+    }
     const releases = await response.json();
     if (!Array.isArray(releases)) throw new Error("Invalid release response");
     return releases.filter(release => !release.draft && release.assets?.some(asset => Object.values(platformRules).some(rule => rule.test(asset.name))));
@@ -227,13 +227,15 @@
         });
         article.append(assets);
       }
-      const source = document.createElement("a");
-      source.className = "text-button";
-      source.href = release.html_url;
-      source.target = "_blank";
-      source.rel = "noreferrer";
-      source.textContent = "View official release notes ↗";
-      article.append(source);
+      if (release.html_url) {
+        const source = document.createElement("a");
+        source.className = "text-button";
+        source.href = release.html_url;
+        source.target = "_blank";
+        source.rel = "noreferrer";
+        source.textContent = "View official release notes ↗";
+        article.append(source);
+      }
       target.append(article);
     });
   }
@@ -266,24 +268,20 @@
           const checkedAt = new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit" }).format(new Date());
           state.textContent = `${Object.keys(platformRules).filter(platform => latestAssetRelease(releases, platform)).length} platform releases · Checked ${checkedAt}`;
         }
-      } catch {
+      } catch (error) {
         if (cachedReleases) {
           if (state) state.textContent = "Could not refresh · showing last checked releases";
           return;
         }
-        if (state) state.textContent = "Unable to check GitHub Releases";
+        const message = error instanceof Error ? error.message : "Unable to check GitHub Releases";
+        if (state) state.textContent = message;
         document.querySelectorAll("[data-download-platform]").forEach(card => {
           const target = card.querySelector("[data-assets]");
           if (!target) return;
           const empty = document.createElement("p");
           empty.className = "empty-release";
-          empty.textContent = "Unable to load official releases right now.";
-          const link = document.createElement("a");
-          link.href = `https://github.com/${repository}/releases`;
-          link.textContent = "View releases on GitHub";
-          link.target = "_blank";
-          link.rel = "noreferrer";
-          target.replaceChildren(empty, link);
+          empty.textContent = message;
+          target.replaceChildren(empty);
         });
         homeReleaseTargets.forEach(target => {
           target.textContent = "Release data unavailable";
@@ -291,7 +289,7 @@
         if (changelogRoot) {
           const fallback = document.createElement("p");
           fallback.className = "empty-release";
-          fallback.textContent = "Unable to load release history. Visit the official GitHub Releases page.";
+          fallback.textContent = message;
           changelogRoot.replaceChildren(fallback);
         }
       }
