@@ -1,7 +1,7 @@
 const pages = ["/", "/features.html", "/download.html", "/docs.html", "/changelog.html", "/faq.html", "/about.html"];
 
 module.exports = function handler(req, res) {
-  const host = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+  const host = "moonlauncher.devs.surf";
   if (!host || !/^[a-z0-9.-]+$/i.test(host)) {
     return res.status(503).send("Sitemap is unavailable until the Vercel domain is assigned.");
   }
