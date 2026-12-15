@@ -12,7 +12,37 @@
   <meta property="og:title" content="Moon Launcher — A clearer path to your next world">
   <meta property="og:description" content="Find the official Moon Launcher build for your device, then get back to Minecraft Java.">
   <meta property="og:image" content="https://moonlauncher.devs.surf/assets/moon-mark.svg">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
   <title>Moon Launcher — A clearer path to your next world</title>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://moonlauncher.devs.surf/#organization",
+          "name": "Moon Launcher",
+          "url": "https://moonlauncher.devs.surf/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://moonlauncher.devs.surf/assets/moon-mark.svg",
+            "width": 512,
+            "height": 512
+          },
+          "sameAs": ["https://github.com/moonlaunchermc/moonlauncher"]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://moonlauncher.devs.surf/#website",
+          "url": "https://moonlauncher.devs.surf/",
+          "name": "Moon Launcher",
+          "publisher": { "@id": "https://moonlauncher.devs.surf/#organization" },
+          "inLanguage": "en"
+        }
+      ]
+    }
+  </script>
   <script>
     (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
     new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -27,7 +57,7 @@
     gtag('js', new Date());
     gtag('config', 'G-QR5EWED58T');
   </script>
-  <link rel="icon" type="image/svg+xml" href="/assets/moon-mark.svg">
+  <link rel="icon" type="image/svg+xml" href="/assets/moon-mark.svg" sizes="any">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/site.js" defer></script>
   <script type="module" src="/assets/voxel-world.js"></script>
