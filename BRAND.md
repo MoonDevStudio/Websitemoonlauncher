@@ -14,21 +14,23 @@ The site must make it easy to choose a platform, understand what that build supp
 
 ## The idea in one line
 
-**A warm, light field guide to Minecraft Java: a violet Moon mark, straightforward platform choices, and an original voxel world as the invitation.**
+**A moonlit field guide to Minecraft Java: a violet Moon mark, clear platform-specific release choices, and an original voxel world as the invitation.**
 
-The site uses a light editorial canvas and generous white surfaces instead of the previous dark dashboard look. Keep the violet brand mark and use violet only for key actions, selected states, and small details.
+The site uses a near-black editorial canvas, quiet plum surfaces, fine borders, and generous spacing. Keep the existing violet Moon mark; use violet for key actions, selected states, links, and small annotations rather than glowing every surface.
 
 ## Voice
 
 - Write in plain, direct English. Keep headings short and sentence case.
 - Be welcoming, never pushy. Explain platform differences before asking people to install.
 - Say "beta", "unverified", or "not documented" where it is true. Do not turn uncertainty into a promise.
+- Say "latest published build for your platform" rather than implying one version applies to every platform.
+- Do not promise "optimal" performance or a specific FPS. Performance depends on the device, game settings, version, and installed content.
 - Use "Download", "Choose your platform", and "View release notes" for actions.
 - Avoid unsupported superlatives, fake availability, fake reviews, and claims of official Mojang or Microsoft affiliation.
 
 Examples:
 
-- "A clearer path to your next world."
+- "Latest Minecraft Java builds, by platform."
 - "Choose the official build for your device."
 - "Desktop and Android releases are separate."
 - "Check the release notes before installing."
@@ -37,20 +39,21 @@ Examples:
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--bg` | `#f6f3eb` | Warm page canvas |
-| `--bg-soft` | `#eeece4` | Quiet alternate canvas |
-| `--surface` | `#fffefa` | Main content surfaces |
-| `--surface-raised` | `#ffffff` | Raised controls and panels |
-| `--surface-soft` | `#f0ecf7` | Soft violet surface |
-| `--ink` | `#211b2c` | Headlines and primary text |
-| `--text` | `#40394a` | Default body text |
-| `--muted` | `#665f70` | Supporting copy |
-| `--subtle` | `#746e7c` | Metadata and quiet labels |
+| `--bg` | `#090910` | Main page canvas |
+| `--bg-soft` | `#101019` | Alternate dark canvas |
+| `--surface` | `#12121c` | Main content surfaces |
+| `--surface-raised` | `#1a1925` | Raised controls and panels |
+| `--surface-soft` | `#211b2f` | Soft violet surface |
+| `--ink` | `#f5f0ff` | Headlines and primary text |
+| `--text` | `#ded8e8` | Default body text |
+| `--muted` | `#b1aabe` | Supporting copy |
+| `--subtle` | `#91899e` | Metadata and quiet labels |
 | `--accent` | `#8b5cf6` | Moon mark violet and primary action |
-| `--accent-light` | `#6341bb` | Accessible links, labels, and accent text |
-| `--accent-strong` | `#6b46d0` | Filled primary button |
+| `--accent-light` | `#c4a9ff` | Links, labels, and accent text |
+| `--accent-strong` | `#7652df` | Filled primary button |
+| `--line` | `rgba(212, 197, 244, .13)` | Quiet borders |
 
-Use violet to identify an action, selected state, or small annotation. Pair it with dark text and a warm light canvas. Cards use quiet borders and restrained shadows, not a glow on every surface. Keep state copy visible; never communicate beta or availability by color alone.
+Use violet to identify an action, selected state, or small annotation. Pair it with the dark canvas and high-contrast text. Content surfaces use quiet borders and minimal shadows, not a glow on every card. Keep release status visible in text; never communicate beta or availability by color alone.
 
 ## Type
 
@@ -71,7 +74,7 @@ Do not shrink body copy to fit cards. Do not use uppercase for paragraphs or lon
 
 ## Layout
 
-- Main content width: `1180px`; page gutters: `32px` minimum on desktop and `16px` on narrow phones.
+- Main content width: `1180px`; page gutters: `32px` on desktop and `16px` on narrow phones.
 - Use an 8px spacing rhythm. Keep sections separated by 62–96px depending on viewport.
 - Use 3 columns for broad feature collections, 2 columns for focused home-page evidence, and 1 column on small phones.
 - Keep paragraphs to a readable measure. Use dividers for related steps and cards only when they help grouping.
@@ -80,20 +83,20 @@ Do not shrink body copy to fit cards. Do not use uppercase for paragraphs or lon
 
 ## The signature element
 
-The signature is the Moon mark paired with a restrained violet cue and a daylight, block-built landscape. The home-page voxel scene is an original illustration, not a screenshot of the launcher. Keep its caption visible. Use it as an invitation to the game world, never as evidence of an in-app feature.
+The signature is the Moon mark paired with a restrained violet cue and a moonlit, block-built landscape. The home-page voxel scene is an original illustration, not a screenshot of the launcher. Keep its caption visible. Use it as an invitation to the game world, never as evidence of an in-app feature.
 
 ## Components
 
-- `.site-header`: sticky, translucent warm-white bar; active page has one violet indicator. Collapse to the menu button at `980px`.
+- `.site-header`: sticky, translucent near-black bar; active page has one violet indicator. Collapse to the menu button at `980px`.
 - `.nav-download`: one filled violet action in the desktop navigation.
-- `.button`: filled violet with a compact square corner for the main action. `.button-secondary` is white, quiet, and outlined. Keep no more than two adjacent hero actions.
+- `.button`: filled violet with a compact corner for the main action. `.button-secondary` is dark, quiet, and outlined. Keep no more than two adjacent hero actions.
 - `.feature-card`: explain one capability with its platform scope. Keep unverified features explicitly marked.
 - `.platform-card`: name the OS, architecture or package, current release, and official asset link.
 - `.notice`: reserved for beta status, platform caveats, or safety notes.
 - `.release-card`: show the actual version, date, notes, and available official assets.
 - `.doc-section` and `.faq-item`: readable content surfaces; preserve native keyboard behavior.
 - `.site-footer`: same grouping and language on every public page.
-- `admin/index.html`: compact control-room layout using the same light and violet tokens; keep success and error states distinct.
+- `admin/index.html`: compact control-room layout using the same dark and violet tokens; keep success and error states distinct.
 
 ## Motion
 
@@ -101,9 +104,9 @@ Use short entrance and hover movement only to orient attention. Use the existing
 
 ## Imagery
 
-The home-page example is the path from an official platform build to a Minecraft Java setup. The hero uses an original, generated daylight voxel landscape to represent the destination, with a visible note that it is illustrative and not an in-app screenshot. Do not create a fake launcher dashboard or claim that an illustration is a product capture.
+The home-page example is the latest published release tag for each platform, followed by a path to the official download assets. The release tags are fetched from GitHub; do not hard-code a single "latest" version across platforms. The hero uses an original, generated moonlit voxel landscape to represent the Minecraft Java destination, with a visible note that it is illustrative and not an in-app screenshot. Do not create a fake launcher dashboard or claim that an illustration is a product capture.
 
-Use only the Moon mark and original CSS/WebGL scene unless genuine first-party screenshots are added. On phones, keep the landscape and caption visible without shrinking controls. Reduced-motion mode hides the canvas and keeps its CSS fallback.
+Use only the Moon mark and original CSS/WebGL scene unless genuine first-party screenshots are added. On phones, keep the landscape and caption visible without shrinking controls. Reduced-motion mode hides the canvas and keeps its static CSS fallback. The home release strip must remain readable without JavaScript; show a clear loading or unavailable state when release data cannot be fetched.
 
 Do not invent download counts, ratings, version support, security guarantees, or Android features. Read current build details from the public launcher repository or release notes.
 
@@ -152,4 +155,4 @@ These references informed techniques, not copied layouts or assets:
 - [Payload](https://designtaste.wtf/sites/payload/): layer interface detail with clear copy; its proprietary interface and background were not reused.
 - [Resend](https://designtaste.wtf/sites/resend/): calm dark surfaces and explicit technical details.
 
-The light-canvas update keeps Moon's violet mark and uses the existing page content as its source of truth. A text-level review of current public pages informed the new hierarchy: Linear's direct task framing, Raycast's clear download action, and Cursor's prominent product evidence. Their assets, copy, and brand systems were not reused. Browser renders were unavailable during this pass, so visual comparison on desktop and phone remains to be confirmed.
+The dark-canvas update keeps Moon's violet mark and uses the public launcher repository and GitHub Releases as sources of truth. The existing information hierarchy remains direct and platform-specific: a clear Minecraft Java headline, live release tags, and official download actions. Reference sites informed hierarchy and restrained dark surfaces only; their assets, copy, and brand systems were not reused. Check rendered desktop and phone pages before release.

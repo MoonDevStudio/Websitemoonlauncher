@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f3eb">
+  <meta name="theme-color" content="#090910">
   <meta name="robots" content="noindex, nofollow">
   <title>Admin — Moon Launcher</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root{color-scheme:light;--bg:#f6f3eb;--surface:#fffefa;--surface2:#f0ecf7;--line:rgba(43,33,55,.12);--text:#211b2c;--muted:#665f70;--accent:#6341bb;--accent-brand:#8b5cf6;--accent-strong:#6b46d0;--red:#b34c43;--font:"Space Grotesk","Trebuchet MS",sans-serif;--mono:"DM Mono",monospace}
+    :root{color-scheme:dark;--bg:#090910;--surface:#12121c;--surface2:#211b2f;--line:rgba(212,197,244,.14);--text:#f5f0ff;--muted:#b1aabe;--accent:#c4a9ff;--accent-brand:#8b5cf6;--accent-strong:#7652df;--red:#ff8178;--font:"Space Grotesk","Trebuchet MS",sans-serif;--mono:"DM Mono",monospace}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased}button,input,select{font:inherit}button{cursor:pointer}a{color:inherit}
     .shell{min-height:100vh;display:grid;grid-template-columns:244px minmax(0,1fr)}
     .rail{position:sticky;top:0;height:100vh;padding:25px 17px;border-right:1px solid var(--line);background:#0e0d13;display:flex;flex-direction:column}
@@ -37,81 +37,79 @@
     @media(max-width:850px){.shell{grid-template-columns:68px minmax(0,1fr)}.rail{padding-inline:10px}.brand{justify-content:center;padding-inline:0}.brand-name,.rail-label,.rail-link span,.rail-bottom{display:none}.rail-link{justify-content:center;padding:12px 0}.rail-link svg{width:19px;height:19px}.topbar{padding-inline:22px}.content{padding:33px 22px 56px}.columns{grid-template-columns:1fr}.stat-row{grid-template-columns:repeat(3,1fr)}}
     @media(max-width:560px){.shell{display:block}.rail{position:fixed;z-index:5;top:auto;bottom:0;left:0;right:0;width:100%;height:58px;padding:5px 16px;border-right:0;border-top:1px solid var(--line);flex-direction:row;justify-content:center;background:#0e0d13}.brand,.rail-label,.rail-bottom{display:none}.rail-link{width:52px;padding:9px}.topbar{height:59px;padding-inline:16px}.secure{font-size:8px}.content{padding:28px 15px 83px}.heading-row{align-items:start;flex-direction:column;margin-bottom:20px}.heading-row h1{font-size:27px}.version-pill{font-size:8px}.stat-row{gap:6px}.stat{padding:11px 9px}.stat-value{font-size:14px}.stat-value small{display:block;margin:4px 0 0}.section{padding:15px}.login-wrap{margin-top:8vh}.create-grid{grid-template-columns:1fr 1.1fr}}
     .full-button,.primary{border-color:var(--accent-strong);background:var(--accent-strong);color:#fff}.full-button:hover,.primary:hover{background:#7040d2}
-    :root{color-scheme:light;--bg:#f6f3eb;--surface:#fffefa;--surface2:#f0ecf7;--line:rgba(43,33,55,.12);--text:#211b2c;--muted:#665f70;--accent:#6341bb;--accent-brand:#8b5cf6;--accent-strong:#6b46d0;--red:#b34c43}
-    body{background:#f6f3eb}
-    .rail{background:#fffefa}
-    .rail-label,.stat-label,.stat-value small,.section-index,.footer-note{color:#746e7c}
-    .rail-link{color:#625c6b}
-    .rail-link.active{color:#5433a8;background:#f0ebfa}
-    .rail-bottom a{color:#6341bb}
-    .topbar{background:rgba(255,254,250,.8)}
-    .crumb,.version-pill{color:#716a79}
-    .secure{color:#625c6b}
-    .secure:before{box-shadow:none}
-    .version-pill{border-radius:999px;background:#fffefa}
-    .login-mark{border-color:#ded6e8;border-radius:14px;background:#f0ecf7}
-    .panel,.stat,.section{border-color:rgba(43,33,55,.1);border-radius:14px;background:#fffefa;box-shadow:0 10px 28px rgba(55,42,75,.045)}
-    .field-label{color:#4d4657}
-    .field,.select{border-color:#d8d1df;border-radius:10px;background:#fff;color:#211b2c}
-    .field:focus,.select:focus{border-color:#8060d2;box-shadow:0 0 0 3px rgba(107,70,208,.12)}
-    .hint,.dropzone span,.file-size,.release-detail,.release-item span{color:#746e7c}
-    .notice{border-color:#e4c4bf;border-radius:10px;background:#fcf1ed;color:#9a4138}
-    .notice.success{border-color:#d8ccee;background:#f1edfa;color:#5433a8}
-    .stat{border-radius:13px;background:#fffefa}
-    .dropzone{border-color:#cfc4e4;border-radius:16px;background:linear-gradient(145deg,#f8f5fc,#f6f3eb)}
-    .dropzone.drag{border-color:#6b46d0;background:#eee8fa}
-    .drop-icon{border-color:#ded5ef;border-radius:11px;background:#f2eef9}
-    .file-row{border-color:#e6e1e8;border-radius:10px;background:#fffefa}
-    .file-type{border-radius:7px;background:#f0ecf7;color:#6341bb}
-    .file-name{color:#30293a}
-    .file-remove{color:#665f70}
-    .file-remove:hover{background:#fcf1ed}
-    .progress{background:#e8e2ee}
-    .release-detail b{color:#40394a}
-    .secondary{border-color:#ddd5e8;border-radius:10px;background:#f5f2fa;color:#393244}
-    .secondary:hover{border-color:#b9a7df;background:#eee8fa;color:#5433a8}
-    .release-item{border-color:#e6e1e8;border-radius:9px;background:#fffefa;color:#514a5b}
-    .activity{border-color:#8060d2;border-radius:0 10px 10px 0;background:#f3eff9;color:#514a5b}
-    .brand-mark svg path:last-child{fill:#8b5cf6}
-    @media(max-width:560px){.rail{border-top-color:rgba(43,33,55,.12);background:#fffefa}}
+    :root{color-scheme:dark;--bg:#090910;--surface:#12121c;--surface2:#211b2f;--line:rgba(212,197,244,.14);--text:#f5f0ff;--muted:#b1aabe;--accent:#c4a9ff;--accent-brand:#8b5cf6;--accent-strong:#7652df;--red:#ff8178}
+    body{background:#090910}
+    .rail{background:#0e0d15}
+    .rail-label,.stat-label,.stat-value small,.section-index,.footer-note{color:#91899e}
+    .rail-link{color:#b1aabe}
+    .rail-link.active{color:#e1d5ff;background:rgba(139,92,246,.13)}
+    .rail-bottom a{color:#c4a9ff}
+    .topbar{background:rgba(9,9,16,.72)}
+    .crumb,.version-pill{color:#91899e}
+    .secure{color:#b1aabe}
+    .version-pill{border-radius:999px;background:#12121c}
+    .login-mark{border-color:#4b3b64;border-radius:14px;background:#171522}
+    .panel,.stat,.section{border-color:var(--line);border-radius:14px;background:#12121c;box-shadow:none}
+    .field-label{color:#ded8e8}
+    .field,.select{border-color:#473b57;border-radius:10px;background:#111116;color:#f5f0ff}
+    .field:focus,.select:focus{border-color:#a88aff;box-shadow:0 0 0 3px rgba(139,92,246,.18)}
+    .hint,.dropzone span,.file-size,.release-detail,.release-item span{color:#91899e}
+    .notice{border-color:#5c4639;border-radius:10px;background:#231b17;color:#efb49d}
+    .notice.success{border-color:#4b3b64;background:#171522;color:#c4a9ff}
+    .stat{border-radius:13px;background:#111116}
+    .dropzone{border-color:#54436f;border-radius:16px;background:linear-gradient(145deg,#1a1624,#14111a)}
+    .dropzone.drag{border-color:#a88aff;background:#231a32}
+    .drop-icon{border-color:#433558;border-radius:11px;background:#201a2a}
+    .file-row{border-color:#383140;border-radius:10px;background:#111116}
+    .file-type{border-radius:7px;background:#231d2e;color:#c4a9ff}
+    .file-name{color:#e8e4ed}
+    .file-remove{color:#b1aabe}
+    .file-remove:hover{background:#2b211e}
+    .progress{background:#332d3f}
+    .release-detail b{color:#ded4ef}
+    .secondary{border-color:#514263;border-radius:10px;background:#171522;color:#e8e4ed}
+    .secondary:hover{border-color:#a88aff;background:#211a30;color:#f5f0ff}
+    .release-item{border-color:#383140;border-radius:9px;background:#111116;color:#c7c1ce}
+    .activity{border-color:#8060d2;border-radius:0 10px 10px 0;background:#111116;color:#b6b0bd}
+    @media(max-width:560px){.rail{border-top-color:var(--line);background:#0e0d15}}
   </style>
 </head>
 <body>
   <div class="shell">
-    <aside class="rail" aria-label="Menu admin">
-      <a class="brand" href="/" aria-label="Moon Launcher beranda"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M16.8 3.8a8.6 8.6 0 1 0 3.4 15.9A9.2 9.2 0 0 1 16.8 3.8Z" fill="currentColor"/><path d="m17.5 6.2 1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3 1-2.1Z" fill="#8b5cf6"/></svg></span><span class="brand-name">MOON LAUNCHER</span></a>
+    <aside class="rail" aria-label="Admin navigation">
+      <a class="brand" href="/" aria-label="Moon Launcher home"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M16.8 3.8a8.6 8.6 0 1 0 3.4 15.9A9.2 9.2 0 0 1 16.8 3.8Z" fill="currentColor"/><path d="m17.5 6.2 1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3 1-2.1Z" fill="#8b5cf6"/></svg></span><span class="brand-name">MOON LAUNCHER</span></a>
       <div class="rail-label">Workspace</div>
-      <a class="rail-link active" href="#overview"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/></svg><span>Ringkasan</span></a>
-      <a class="rail-link" href="#upload"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v4h16v-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Unggah file</span></a>
+      <a class="rail-link active" href="#overview"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/></svg><span>Overview</span></a>
+      <a class="rail-link" href="#upload"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v4h16v-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Upload files</span></a>
       <div class="rail-bottom">RELEASE CHANNEL<br><a href="https://github.com/moonlaunchermc/moonlauncher/releases" target="_blank" rel="noreferrer">moonlaunchermc ↗</a></div>
     </aside>
     <main class="main">
-      <header class="topbar"><div class="crumb">MOON / <strong>CONTROL ROOM</strong></div><div class="top-actions"><div class="secure">KONEKSI TERLINDUNGI</div><button class="logout" id="logout" type="button">Keluar</button></div></header>
+      <header class="topbar"><div class="crumb">MOON / <strong>CONTROL ROOM</strong></div><div class="top-actions"><div class="secure">SECURE CONNECTION</div><button class="logout" id="logout" type="button">Log out</button></div></header>
       <section class="content">
         <div class="login-wrap" id="login-view">
           <div class="login-mark"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
-          <div class="eyebrow">Moon launcher / admin</div><h1>Control room.</h1><p>Masuk untuk mengelola release dan mengunggah build launcher langsung ke GitHub.</p>
-          <form class="panel login-panel" id="login-form"><label class="field-label" for="admin-password">Kata sandi admin</label><input class="field" id="admin-password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required><button class="full-button" id="login-button" type="submit"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Masuk ke panel</button><div class="hint">Akses admin diverifikasi server. Token GitHub tidak disimpan di browser setelah sesi berakhir.</div><div class="notice" id="login-notice" role="status"></div></form>
+          <div class="eyebrow">Moon Launcher / admin</div><h1>Control room.</h1><p>Sign in to manage releases and upload launcher builds directly to GitHub.</p>
+          <form class="panel login-panel" id="login-form"><label class="field-label" for="admin-password">Admin password</label><input class="field" id="admin-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button class="full-button" id="login-button" type="submit"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Sign in</button><div class="hint">Admin access is verified on the server. The GitHub token stays in browser memory only while your session is active.</div><div class="notice" id="login-notice" role="status"></div></form>
         </div>
 
         <div class="workspace" id="workspace">
-          <div class="heading-row" id="overview"><div><div class="eyebrow">Moon launcher / rilis</div><h1>Build control.</h1><p>Kelola aset unduhan di repositori resmi Moon Launcher.</p></div><div class="version-pill" id="session-state">Sesi admin aktif</div></div>
-          <div class="stat-row"><div class="stat"><div class="stat-label">Repositori</div><div class="stat-value">Moon Launcher<small>PUBLIC RELEASES</small></div></div><div class="stat"><div class="stat-label">Rilis tersedia</div><div class="stat-value" id="release-count">—</div></div><div class="stat"><div class="stat-label">Token</div><div class="stat-value">Sementara<small>GITHUB TOKEN</small></div></div></div>
+          <div class="heading-row" id="overview"><div><div class="eyebrow">Moon Launcher / releases</div><h1>Build control.</h1><p>Manage download assets in the official Moon Launcher repository.</p></div><div class="version-pill" id="session-state">Admin session active</div></div>
+          <div class="stat-row"><div class="stat"><div class="stat-label">Repository</div><div class="stat-value">Moon Launcher<small>PUBLIC RELEASES</small></div></div><div class="stat"><div class="stat-label">Available releases</div><div class="stat-value" id="release-count">—</div></div><div class="stat"><div class="stat-label">Token</div><div class="stat-value">Temporary<small>GITHUB TOKEN</small></div></div></div>
           <div class="columns">
             <section class="panel section" id="upload">
-              <div class="section-head"><div><h2>Unggah build</h2><p>Tambahkan installer ke release pilihanmu.</p></div><span class="section-index">01 / ASSETS</span></div>
-              <div class="dropzone" id="dropzone"><div><div class="drop-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v4h16v-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><strong>Tarik file ke area ini</strong><span>EXE · MSI · APPIMAGE · APK · arsip · format lain</span><label class="choose" for="file-input">Pilih file dari perangkat</label><input class="file-input" id="file-input" type="file" multiple></div></div>
+              <div class="section-head"><div><h2>Upload a build</h2><p>Add installer files to a selected release.</p></div><span class="section-index">01 / ASSETS</span></div>
+              <div class="dropzone" id="dropzone"><div><div class="drop-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v4h16v-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><strong>Drop files here</strong><span>EXE · MSI · APPIMAGE · APK · archives · other files</span><label class="choose" for="file-input">Choose files from your device</label><input class="file-input" id="file-input" type="file" multiple></div></div>
               <div class="file-list" id="file-list"></div><div class="activity" id="upload-status" aria-live="polite"></div>
-              <button class="primary upload-button" id="upload-button" type="button" disabled>Unggah file terpilih</button><button class="secondary publish" id="publish-button" type="button" hidden>Terbitkan release ini</button>
-              <p class="footer-note">File dikirim langsung ke GitHub Releases. Batas maksimum GitHub: 2 GB per aset.</p>
+              <button class="primary upload-button" id="upload-button" type="button" disabled>Upload selected files</button><button class="secondary publish" id="publish-button" type="button" hidden>Publish this release</button>
+              <p class="footer-note">Files upload directly to GitHub Releases. GitHub allows up to 2 GB per asset.</p>
             </section>
 
             <section class="panel section">
-              <div class="section-head"><div><h2>Tujuan release</h2><p>Pilih release yang sudah ada atau buat draft baru.</p></div><span class="section-index">02 / RELEASE</span></div>
+              <div class="section-head"><div><h2>Release destination</h2><p>Select an existing release or create a new draft.</p></div><span class="section-index">02 / RELEASE</span></div>
               <div class="release-controls">
-                <div><div class="inline-label"><label class="field-label" for="release-select">Release aktif</label><button class="small-action" id="refresh-releases" type="button">REFRESH</button></div><select class="select" id="release-select"><option value="">Memuat daftar release…</option></select><div class="release-detail" id="release-detail"></div></div>
+                <div><div class="inline-label"><label class="field-label" for="release-select">Active release</label><button class="small-action" id="refresh-releases" type="button">REFRESH</button></div><select class="select" id="release-select"><option value="">Loading releases…</option></select><div class="release-detail" id="release-detail"></div></div>
                 <div class="divider"></div>
-                <div><label class="field-label" for="new-tag">Buat draft release</label><div class="create-grid"><input type="text" class="field" id="new-tag" placeholder="v2.2.0" autocomplete="off"><input type="text" class="field" id="new-name" placeholder="Moon Launcher v2.2.0" autocomplete="off"></div><button class="secondary upload-button" id="create-release" type="button">Buat draft baru</button></div>
+                <div><label class="field-label" for="new-tag">Create a release draft</label><div class="create-grid"><input type="text" class="field" id="new-tag" placeholder="v2.2.0" autocomplete="off"><input type="text" class="field" id="new-name" placeholder="Moon Launcher v2.2.0" autocomplete="off"></div><button class="secondary upload-button" id="create-release" type="button">Create draft</button></div>
               </div>
               <div class="activity" id="release-status" aria-live="polite"></div><div class="release-list" id="recent-releases"></div>
             </section>
@@ -162,7 +160,7 @@
         const row = document.createElement("div");
         row.className = "file-row";
         const extension = file.name.split(".").pop().slice(0, 5);
-        row.innerHTML = `<span class="file-type"></span><div><div class="file-name"></div><div class="file-size"></div><div class="progress"><span></span></div></div><button class="file-remove" type="button" aria-label="Hapus file">×</button>`;
+        row.innerHTML = `<span class="file-type"></span><div><div class="file-name"></div><div class="file-size"></div><div class="progress"><span></span></div></div><button class="file-remove" type="button" aria-label="Remove file">×</button>`;
         row.querySelector(".file-type").textContent = extension;
         row.querySelector(".file-name").textContent = file.name;
         row.querySelector(".file-size").textContent = `${formatBytes(file.size)} · ${detectFilePlatform(file.name)}`;
@@ -174,7 +172,7 @@
     function addFiles(files) {
       const incoming = Array.from(files || []);
       if (!incoming.length) {
-        setStatus(byId("upload-status"), "Tidak ada file yang terdeteksi. Coba pilih file atau drop ulang.");
+        setStatus(byId("upload-status"), "No files detected. Choose files or drop them here.");
         return;
       }
       const knownFiles = new Set(selectedFiles.map(file => `${file.name}:${file.size}:${file.lastModified}`));
@@ -187,8 +185,8 @@
       selectedFiles = [...selectedFiles, ...addedFiles];
       renderFiles();
       setStatus(byId("upload-status"), addedFiles.length
-        ? `${addedFiles.length} file terdeteksi${incoming.length > addedFiles.length ? ` · ${incoming.length - addedFiles.length} duplikat dilewati` : ""}.`
-        : "File tersebut sudah ada di daftar.", true);
+        ? `${addedFiles.length} ${addedFiles.length === 1 ? "file" : "files"} added${incoming.length > addedFiles.length ? ` · ${incoming.length - addedFiles.length} duplicate(s) skipped` : ""}.`
+        : "Those files are already in the list.", true);
     }
     function getSelectedRelease() {
       return releases.find(release => String(release.id) === byId("release-select").value);
@@ -198,14 +196,14 @@
       const detail = byId("release-detail");
       const publishButton = byId("publish-button");
       if (!release) {
-        detail.textContent = "Pilih release untuk mengunggah file.";
+        detail.textContent = "Select a release to upload files.";
         publishButton.hidden = true;
         return;
       }
       detail.replaceChildren();
       const assetCount = document.createElement("b");
       assetCount.textContent = release.assets.length;
-      detail.append(assetCount, document.createTextNode(` aset · ${release.draft ? "Draft belum publik" : "Sudah terbit"} · ${release.tag_name}`));
+      detail.append(assetCount, document.createTextNode(` assets · ${release.draft ? "Draft (not public)" : "Published"} · ${release.tag_name}`));
       publishButton.hidden = !release.draft;
     }
     async function githubRequest(path, options = {}) {
@@ -218,14 +216,14 @@
       return data;
     }
     async function loadReleases() {
-      setStatus(byId("release-status"), "Memuat release dari GitHub…");
+      setStatus(byId("release-status"), "Loading releases from GitHub…");
       const data = await githubRequest("/releases?per_page=100");
       releases = data;
       const select = byId("release-select");
       const previous = select.value;
       select.replaceChildren();
       if (!releases.length) {
-        select.add(new Option("Belum ada release", ""));
+        select.add(new Option("No releases yet", ""));
       } else {
         releases.forEach(release => select.add(new Option(`${release.tag_name} · ${release.draft ? "DRAFT" : "PUBLIC"}`, release.id)));
         if (releases.some(release => String(release.id) === previous)) select.value = previous;
@@ -238,12 +236,12 @@
         item.className = "release-item";
         item.textContent = release.tag_name;
         const state = document.createElement("span");
-        state.textContent = release.draft ? "DRAFT" : `${release.assets.length} FILE`;
+        state.textContent = release.draft ? "DRAFT" : `${release.assets.length} FILE${release.assets.length === 1 ? "" : "S"}`;
         item.append(state);
         recent.append(item);
       });
       updateReleaseDetails();
-      setStatus(byId("release-status"), "Daftar release tersinkron.", true);
+      setStatus(byId("release-status"), "Release list synced.", true);
     }
     async function login(event) {
       event.preventDefault();
@@ -251,7 +249,7 @@
       const notice = byId("login-notice");
       button.disabled = true;
       notice.className = "notice";
-      button.lastChild.textContent = " Memverifikasi…";
+      button.lastChild.textContent = " Verifying…";
       try {
         const response = await fetch("/api/admin/session", {
           method: "POST",
@@ -259,7 +257,7 @@
           body: JSON.stringify({ password: byId("admin-password").value })
         });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "Login gagal.");
+        if (!response.ok) throw new Error(data.error || "Sign-in failed.");
         accessToken = data.token;
         const expiresIn = Math.max(1000, new Date(data.expiresAt).getTime() - Date.now());
         tokenExpiry = setTimeout(clearSession, expiresIn);
@@ -269,10 +267,10 @@
         await loadReleases();
       } catch (error) {
         clearSession();
-        showNotice(notice, error.message || "Tidak dapat terhubung. Periksa konfigurasi admin.");
+        showNotice(notice, error.message || "Unable to connect. Check the admin configuration.");
       } finally {
         button.disabled = false;
-        button.lastChild.textContent = " Masuk ke panel";
+        button.lastChild.textContent = " Sign in";
       }
     }
     function uploadFile(release, file, row, index, total) {
@@ -288,21 +286,21 @@
         request.setRequestHeader("Content-Type", file.type || "application/octet-stream");
         request.upload.onprogress = event => {
           if (event.lengthComputable) progress.style.width = `${Math.round(event.loaded / event.total * 100)}%`;
-          setStatus(byId("upload-status"), `Mengunggah ${index + 1}/${total}: ${file.name} (${event.lengthComputable ? Math.round(event.loaded / event.total * 100) : 0}%)`);
+          setStatus(byId("upload-status"), `Uploading ${index + 1}/${total}: ${file.name} (${event.lengthComputable ? Math.round(event.loaded / event.total * 100) : 0}%)`);
         };
         request.onload = () => {
           let data = {};
           try { data = JSON.parse(request.responseText); } catch {}
           if (request.status >= 200 && request.status < 300) resolve(data);
-          else reject(new Error(data.message || `GitHub menolak ${file.name} (${request.status})`));
+          else reject(new Error(data.message || `GitHub rejected ${file.name} (${request.status})`));
         };
-        request.onerror = () => reject(new Error(`Koneksi terputus saat mengunggah ${file.name}.`));
+        request.onerror = () => reject(new Error(`Connection lost while uploading ${file.name}.`));
         request.send(file);
       });
     }
     async function uploadSelected() {
       const release = getSelectedRelease();
-      if (!release) return setStatus(byId("upload-status"), "Pilih atau buat release terlebih dahulu.");
+      if (!release) return setStatus(byId("upload-status"), "Select or create a release first.");
       if (!selectedFiles.length) return;
       const rows = [...byId("file-list").children];
       byId("upload-button").disabled = true;
@@ -313,7 +311,7 @@
         selectedFiles = [];
         renderFiles();
         await loadReleases();
-        setStatus(byId("upload-status"), "Semua file berhasil diunggah ke GitHub Releases.", true);
+        setStatus(byId("upload-status"), "All files uploaded to GitHub Releases.", true);
       } catch (error) {
         setStatus(byId("upload-status"), error.message);
         byId("upload-button").disabled = selectedFiles.length === 0;
@@ -322,7 +320,7 @@
     async function createRelease() {
       const tag = byId("new-tag").value.trim();
       const name = byId("new-name").value.trim() || tag;
-      if (!tag) return setStatus(byId("release-status"), "Isi tag versi untuk membuat release.");
+      if (!tag) return setStatus(byId("release-status"), "Enter a version tag to create a release.");
       const button = byId("create-release");
       button.disabled = true;
       try {
@@ -336,7 +334,7 @@
         updateReleaseDetails();
         byId("new-tag").value = "";
         byId("new-name").value = "";
-        setStatus(byId("release-status"), `Draft ${tag} dibuat. Unggah file lalu terbitkan.`, true);
+        setStatus(byId("release-status"), `Draft ${tag} created. Upload files, then publish it.`, true);
       } catch (error) {
         setStatus(byId("release-status"), error.message);
       } finally { button.disabled = false; }
@@ -353,7 +351,7 @@
           body: JSON.stringify({ draft: false })
         });
         await loadReleases();
-        setStatus(byId("release-status"), `${release.tag_name} berhasil diterbitkan.`, true);
+        setStatus(byId("release-status"), `${release.tag_name} published.`, true);
       } catch (error) {
         setStatus(byId("release-status"), error.message);
       } finally { button.disabled = false; }

@@ -1,8 +1,8 @@
 # Moon Launcher Website
 
-Website multipage HTML/CSS/JavaScript untuk Moon Launcher, siap di-deploy ke Vercel tanpa build command. Halaman publik mengambil versi, tanggal, changelog, dan installer langsung dari GitHub Releases `moonlaunchermc/moonlauncher`.
+Moon Launcher is a multi-page HTML, CSS, and JavaScript website that deploys to Vercel without a build command. Public pages fetch versions, dates, changelogs, and installers directly from GitHub Releases for `moonlaunchermc/moonlauncher`.
 
-Windows, Linux, dan Android tersedia untuk diunduh dari halaman website; rilis Android dapat berstatus beta dan menargetkan arsitektur ARM64.
+Windows, Linux, and Android builds are available from the website. Android is a beta build, with published ARM64 and ARMv7 APK assets.
 
 ## Pages
 

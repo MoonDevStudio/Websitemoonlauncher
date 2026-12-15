@@ -26,13 +26,13 @@ module.exports = async function handler(req, res) {
   const { ADMIN_PASSWORD, GITHUB_TOKEN, GITHUB_APP_ID, GITHUB_INSTALLATION_ID, GITHUB_APP_PRIVATE_KEY } = process.env;
   const hasAppCredentials = GITHUB_APP_ID && GITHUB_INSTALLATION_ID && GITHUB_APP_PRIVATE_KEY;
   if (!ADMIN_PASSWORD || (!GITHUB_TOKEN && !hasAppCredentials)) {
-    return res.status(503).json({ error: "Panel admin belum dikonfigurasi di environment Vercel." });
+    return res.status(503).json({ error: "The admin panel is not configured in the Vercel environment." });
   }
 
   const provided = Buffer.from(String(req.body?.password || ""));
   const expected = Buffer.from(ADMIN_PASSWORD);
   if (provided.length !== expected.length || !crypto.timingSafeEqual(provided, expected)) {
-    return res.status(401).json({ error: "Kata sandi admin tidak cocok." });
+    return res.status(401).json({ error: "The admin password is incorrect." });
   }
 
   if (GITHUB_TOKEN) {
@@ -46,7 +46,7 @@ module.exports = async function handler(req, res) {
       });
 
       if (!response.ok) {
-        return res.status(502).json({ error: "GitHub token tidak valid atau tidak memiliki akses ke repositori launcher." });
+        return res.status(502).json({ error: "The GitHub token is invalid or does not have access to the launcher repository." });
       }
 
       return res.status(200).json({
@@ -54,7 +54,7 @@ module.exports = async function handler(req, res) {
         expiresAt: new Date(Date.now() + 60 * 60 * 1000).toISOString()
       });
     } catch {
-      return res.status(502).json({ error: "Tidak dapat memverifikasi GitHub token. Coba lagi." });
+      return res.status(502).json({ error: "Unable to verify the GitHub token. Try again." });
     }
   }
 
@@ -75,12 +75,12 @@ module.exports = async function handler(req, res) {
     });
 
     if (!response.ok) {
-      return res.status(502).json({ error: "GitHub App gagal membuat token. Periksa instalasi dan izin Contents: write." });
+      return res.status(502).json({ error: "The GitHub App could not create a token. Check its installation and Contents: write permission." });
     }
 
     const { token, expires_at: expiresAt } = await response.json();
     return res.status(200).json({ token, expiresAt });
   } catch {
-    return res.status(500).json({ error: "Autentikasi GitHub gagal. Periksa private key GitHub App." });
+    return res.status(500).json({ error: "GitHub authentication failed. Check the GitHub App private key." });
   }
 };

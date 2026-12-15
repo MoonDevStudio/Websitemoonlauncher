@@ -15,13 +15,13 @@ if (stage && canvas && !window.matchMedia("(prefers-reduced-motion: reduce)").ma
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0xe4e9e7, 17, 34);
+    scene.fog = new THREE.Fog(0x121322, 17, 34);
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 70);
     camera.position.set(0, 3.05, 11.8);
     camera.lookAt(0, 0.05, 0);
 
-    scene.add(new THREE.HemisphereLight(0xdce9f4, 0x87967d, 2));
-    const keyLight = new THREE.DirectionalLight(0xfff0d7, 2.8);
+    scene.add(new THREE.HemisphereLight(0xb9c2f0, 0x34304e, 1.7));
+    const keyLight = new THREE.DirectionalLight(0xd7d1ff, 2.35);
     keyLight.position.set(-5, 9, 6);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024);
@@ -30,10 +30,10 @@ if (stage && canvas && !window.matchMedia("(prefers-reduced-motion: reduce)").ma
     keyLight.shadow.camera.top = 9;
     keyLight.shadow.camera.bottom = -8;
     scene.add(keyLight);
-    const rimLight = new THREE.PointLight(0x9a83db, 18, 24, 2);
+    const rimLight = new THREE.PointLight(0xa58cff, 18, 24, 2);
     rimLight.position.set(5, 4, -4);
     scene.add(rimLight);
-    const warmLight = new THREE.PointLight(0xffd69a, 14, 19, 2);
+    const warmLight = new THREE.PointLight(0xd0b8ff, 11, 19, 2);
     warmLight.position.set(-5, 1, 1);
     scene.add(warmLight);
 
@@ -41,9 +41,9 @@ if (stage && canvas && !window.matchMedia("(prefers-reduced-motion: reduce)").ma
     scene.add(world);
     const blockGeometry = new THREE.BoxGeometry(1, 1, 1);
     const materials = [
-      new THREE.MeshStandardMaterial({ color: 0x76ad76, roughness: 0.8, metalness: 0.02 }),
-      new THREE.MeshStandardMaterial({ color: 0x8c7555, roughness: 0.84, metalness: 0.03 }),
-      new THREE.MeshStandardMaterial({ color: 0x64636a, roughness: 0.91, metalness: 0.02 })
+      new THREE.MeshStandardMaterial({ color: 0x52785e, roughness: 0.8, metalness: 0.02 }),
+      new THREE.MeshStandardMaterial({ color: 0x66556e, roughness: 0.84, metalness: 0.03 }),
+      new THREE.MeshStandardMaterial({ color: 0x555363, roughness: 0.91, metalness: 0.02 })
     ];
     const cells = [[], [], []];
 
@@ -79,8 +79,8 @@ if (stage && canvas && !window.matchMedia("(prefers-reduced-motion: reduce)").ma
       world.add(mesh);
     });
 
-    const leafMaterial = new THREE.MeshStandardMaterial({ color: 0x67ad6a, roughness: 0.9 });
-    const trunkMaterial = new THREE.MeshStandardMaterial({ color: 0x9b7656, roughness: 0.9 });
+    const leafMaterial = new THREE.MeshStandardMaterial({ color: 0x47765f, roughness: 0.9 });
+    const trunkMaterial = new THREE.MeshStandardMaterial({ color: 0x806956, roughness: 0.9 });
     const treePositions = [[-3.1, -0.7], [1.35, 0.9], [2.4, 1.05]];
     treePositions.forEach(([x, z], treeIndex) => {
       const ix = Math.round(x / 0.68);
@@ -107,7 +107,7 @@ if (stage && canvas && !window.matchMedia("(prefers-reduced-motion: reduce)").ma
       });
     });
 
-    const shardMaterial = new THREE.MeshStandardMaterial({ color: 0x7864b8, roughness: 0.86, metalness: 0.06 });
+    const shardMaterial = new THREE.MeshStandardMaterial({ color: 0x7867a7, roughness: 0.86, metalness: 0.06 });
     [[-4.1, -2.6, -0.6, 0.8], [-2.4, -3.4, 0.8, 0.55], [2.9, -2.7, -1.1, 0.72], [4, -2, 0.9, 0.46]].forEach(([x, y, z, size], index) => {
       const shard = new THREE.Mesh(blockGeometry, shardMaterial);
       shard.position.set(x, y, z);
@@ -118,9 +118,9 @@ if (stage && canvas && !window.matchMedia("(prefers-reduced-motion: reduce)").ma
     });
 
     const floatingMaterial = new THREE.MeshStandardMaterial({
-      color: 0xad90ff,
-      emissive: 0x5d43ae,
-      emissiveIntensity: 0.35,
+      color: 0xb69cff,
+      emissive: 0x674db5,
+      emissiveIntensity: 0.42,
       roughness: 0.32,
       metalness: 0.24
     });
@@ -138,7 +138,7 @@ if (stage && canvas && !window.matchMedia("(prefers-reduced-motion: reduce)").ma
 
     const moon = new THREE.Mesh(
       new THREE.SphereGeometry(0.64, 28, 20),
-      new THREE.MeshStandardMaterial({ color: 0xffe6ad, emissive: 0xd6a953, emissiveIntensity: 0.8, roughness: 0.42 })
+      new THREE.MeshStandardMaterial({ color: 0xe7ddff, emissive: 0xb8a0ff, emissiveIntensity: 0.7, roughness: 0.42 })
     );
     moon.position.set(3.9, 2.8, -4.1);
     world.add(moon);
@@ -158,7 +158,7 @@ if (stage && canvas && !window.matchMedia("(prefers-reduced-motion: reduce)").ma
     }
     const starGeometry = new THREE.BufferGeometry();
     starGeometry.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
-    scene.add(new THREE.Points(starGeometry, new THREE.PointsMaterial({ color: 0xffffff, size: 0.025, transparent: true, opacity: 0.24, sizeAttenuation: true })));
+    scene.add(new THREE.Points(starGeometry, new THREE.PointsMaterial({ color: 0xe5ddff, size: 0.025, transparent: true, opacity: 0.34, sizeAttenuation: true })));
 
     let pointerX = 0;
     let pointerY = 0;

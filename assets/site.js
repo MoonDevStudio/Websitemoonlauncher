@@ -100,7 +100,7 @@
   }
 
   const formatDate = value => {
-    if (!value) return "Tanggal tidak tersedia";
+    if (!value) return "Date unavailable";
     return new Intl.DateTimeFormat("en", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(value));
   };
   const makeIcon = path => `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="${path}" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -165,6 +165,20 @@
     }
   }
 
+  function renderHomeReleases(releases) {
+    document.querySelectorAll("[data-home-release]").forEach(target => {
+      const platform = target.dataset.homeRelease;
+      if (!platform || !platformRules[platform]) {
+        target.textContent = "Release data unavailable";
+        return;
+      }
+      const release = latestAssetRelease(releases, platform);
+      target.textContent = release
+        ? release.tag_name.replace(/^(?:windows|linux)-/i, "")
+        : "No published build";
+    });
+  }
+
   function renderChangelog(releases) {
     const target = document.querySelector("[data-changelog]");
     if (!target) return;
@@ -226,7 +240,8 @@
 
   const downloadsRoot = document.querySelector("[data-downloads-root]");
   const changelogRoot = document.querySelector("[data-changelog]");
-  if (downloadsRoot || changelogRoot) {
+  const homeReleaseTargets = document.querySelectorAll("[data-home-release]");
+  if (downloadsRoot || changelogRoot || homeReleaseTargets.length) {
     const state = document.querySelector("[data-release-state]");
     let cachedReleases = null;
     let renderedSignature = "";
@@ -244,6 +259,7 @@
         if (signature !== renderedSignature) {
           renderDownloadPage(releases);
           renderChangelog(releases);
+          renderHomeReleases(releases);
           renderedSignature = signature;
         }
         if (state) {
@@ -268,6 +284,9 @@
           link.target = "_blank";
           link.rel = "noreferrer";
           target.replaceChildren(empty, link);
+        });
+        homeReleaseTargets.forEach(target => {
+          target.textContent = "Release data unavailable";
         });
         if (changelogRoot) {
           const fallback = document.createElement("p");
