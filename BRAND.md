@@ -102,11 +102,13 @@ The signature is the Moon mark paired with a restrained violet cue and a moonlit
 
 Use short entrance and hover movement only to orient attention. Use the existing easing curve `cubic-bezier(.16, 1, .3, 1)` and keep transitions near `200ms`. The voxel scene may react gently to pointer movement; it must stop when the page is hidden and must not run for reduced-motion users. A static CSS scene remains the fallback.
 
+The public pages share a quiet animated night sky: a small crescent moon, layered violet-white stars, and an occasional shooting star. Keep the sky behind content, low contrast, pointer-inert, and decorative; never place essential information in it. Pause it while the tab is hidden and whenever reduced motion is enabled. In reduced-motion mode, keep the same moon and stars as a static backdrop.
+
 ## Imagery
 
 The home-page example is the latest published release tag for each platform, followed by a path to the official download assets. The release tags are fetched from GitHub; do not hard-code a single "latest" version across platforms. The hero uses an original, generated moonlit voxel landscape to represent the Minecraft Java destination, with a visible note that it is illustrative and not an in-app screenshot. Do not create a fake launcher dashboard or claim that an illustration is a product capture.
 
-Use only the Moon mark and original CSS/WebGL scene unless genuine first-party screenshots are added. On phones, keep the landscape and caption visible without shrinking controls. Reduced-motion mode hides the canvas and keeps its static CSS fallback. The home release strip must remain readable without JavaScript; show a clear loading or unavailable state when release data cannot be fetched.
+Use only the Moon mark and original CSS/WebGL scene unless genuine first-party screenshots are added. The shared CSS night sky is ambience, not product imagery. On phones, keep the landscape and caption visible without shrinking controls. Reduced-motion mode hides the canvas and keeps its static CSS fallback. The home release strip must remain readable without JavaScript; show a clear loading or unavailable state when release data cannot be fetched.
 
 Do not invent download counts, ratings, version support, security guarantees, or Android features. Read current build details from the public launcher repository or release notes.
 
@@ -128,6 +130,7 @@ Do not invent download counts, ratings, version support, security guarantees, or
 - [ ] Do download links point to official published release assets?
 - [ ] Can every action be reached and understood by keyboard?
 - [ ] Does reduced-motion mode preserve the scene and all information?
+- [ ] Is the shared night sky decorative, low contrast, and static with reduced motion?
 - [ ] Have unsupported features and claims been removed or labeled?
 
 ## Where things live

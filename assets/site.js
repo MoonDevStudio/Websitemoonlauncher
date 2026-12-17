@@ -8,6 +8,23 @@
   const navigation = document.querySelector(".main-nav");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+  const siteSky = document.createElement("div");
+  siteSky.className = "site-sky";
+  siteSky.setAttribute("aria-hidden", "true");
+  const moon = document.createElement("div");
+  moon.className = "sky-moon";
+  const stars = ["sky-stars sky-stars--far", "sky-stars sky-stars--near", "sky-stars sky-stars--twinkle", "sky-shooting-star"];
+  siteSky.append(moon, ...stars.map(className => {
+    const layer = document.createElement("div");
+    layer.className = className;
+    return layer;
+  }));
+  document.body.prepend(siteSky);
+  const pauseSky = () => siteSky.classList.toggle("is-paused", document.hidden || reducedMotion.matches);
+  document.addEventListener("visibilitychange", pauseSky);
+  reducedMotion.addEventListener("change", pauseSky);
+  pauseSky();
+
   const scrollProgress = document.createElement("div");
   scrollProgress.className = "scroll-progress";
   scrollProgress.setAttribute("aria-hidden", "true");
