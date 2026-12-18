@@ -795,6 +795,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   font-size: 14px;
   line-height: 1.7;
 }
+.download-maintenance { margin: 0 0 24px; }
+.download-maintenance[hidden] { display: none; }
+.download-maintenance strong { display: block; color: var(--ink); }
+.download-maintenance p { margin: 6px 0 0; }
+.maintenance-inline { color: var(--muted); font-size: 13px; line-height: 1.6; }
 
 .release-list { display: grid; gap: 14px; }
 .release-card {

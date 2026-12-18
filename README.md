@@ -8,7 +8,7 @@ Windows, Linux, and Android builds are available from the website. Android is a 
 
 - `/home` — Home (canonical URL remains `/`)
 - `/features` — feature status by platform
-- `/download` — real GitHub release assets only
+- `/download` — real GitHub release assets, with scheduled maintenance status
 - `/documentation` — searchable installation, game management, modding, account, and troubleshooting guide
 - `/changelog` — published release history
 - `/faq` — accessible native FAQ disclosures
@@ -17,6 +17,8 @@ Windows, Linux, and Android builds are available from the website. Android is a 
 - `/admin/` — protected release upload dashboard
 
 Shared presentation and behavior live in `assets/site.css` and `assets/site.js`. Product claims follow the public launcher README; unverified mod-loader support is not shown as confirmed.
+
+Scheduled download availability is configured in `lib/download-maintenance.js`. The status endpoint drives the website UI, and the download endpoint enforces the same resume time server-side.
 
 ## Local preview
 

@@ -122,6 +122,18 @@
   const makeIcon = path => `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="${path}" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const downloadIcon = makeIcon("M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3");
 
+  async function getDownloadMaintenance() {
+    const response = await fetch("/api/download-maintenance", { cache: "no-store" });
+    if (!response.ok) {
+      throw new Error(`Download status ${response.status}`);
+    }
+    const status = await response.json();
+    if (typeof status.active !== "boolean" || typeof status.resumesAt !== "string") {
+      throw new Error("Invalid download status response");
+    }
+    return status;
+  }
+
   async function getReleases() {
     const response = await fetch("/api/releases");
     if (!response.ok) {
@@ -149,6 +161,59 @@
 
   function latestAssetRelease(releases, platform) {
     return releases.find(release => release.assets?.some(asset => platformRules[platform].test(asset.name)));
+  }
+
+  let downloadsInMaintenance = true;
+
+  function showMaintenanceFallback(message) {
+    downloadsInMaintenance = true;
+    const notice = downloadsRoot?.querySelector("[data-download-maintenance]");
+    const noticeMessage = notice?.querySelector("[data-download-maintenance-message]");
+    if (notice) notice.hidden = false;
+    if (noticeMessage) noticeMessage.textContent = message;
+    const status = document.querySelector("[data-release-state]");
+    if (status) status.textContent = "Downloads unavailable · status check failed";
+    document.querySelectorAll("[data-download-platform]").forEach(card => {
+      const target = card.querySelector("[data-assets]");
+      if (!target) return;
+      const empty = document.createElement("p");
+      empty.className = "empty-release";
+      empty.textContent = "Downloads remain disabled until availability is confirmed.";
+      target.replaceChildren(empty);
+      const platformStatus = card.querySelector("[data-platform-release]");
+      if (platformStatus) platformStatus.textContent = "Availability not confirmed";
+    });
+  }
+
+  function renderDownloadMaintenance(status) {
+    downloadsInMaintenance = status.active;
+    const notice = downloadsRoot?.querySelector("[data-download-maintenance]");
+    if (notice) notice.hidden = !status.active;
+    if (!downloadsRoot || !status.active) return;
+
+    const releaseDate = new Intl.DateTimeFormat("en-GB", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+      timeZone: "Asia/Jakarta"
+    }).format(new Date(status.resumesAt));
+    const noticeMessage = notice?.querySelector("[data-download-maintenance-message]");
+    if (noticeMessage) noticeMessage.textContent = `Downloads will resume automatically on ${releaseDate} WIB.`;
+    const releaseState = document.querySelector("[data-release-state]");
+    if (releaseState) releaseState.textContent = "Downloads are temporarily unavailable";
+    document.querySelectorAll("[data-download-platform]").forEach(card => {
+      const target = card.querySelector("[data-assets]");
+      if (!target) return;
+      const empty = document.createElement("p");
+      empty.className = "empty-release";
+      empty.textContent = "Download links will return automatically when maintenance ends.";
+      target.replaceChildren(empty);
+      const platformStatus = card.querySelector("[data-platform-release]");
+      if (platformStatus) platformStatus.textContent = "Under maintenance";
+    });
   }
 
   function renderDownloadPage(releases) {
@@ -232,7 +297,12 @@
         body.textContent = release.body.trim().slice(0, 1800);
         article.append(body);
       }
-      if (release.assets?.length) {
+      if (release.assets?.length && downloadsInMaintenance) {
+        const note = document.createElement("p");
+        note.className = "maintenance-inline";
+        note.textContent = "Downloads are temporarily unavailable during scheduled maintenance.";
+        article.append(note);
+      } else if (release.assets?.length) {
         const assets = document.createElement("div");
         assets.className = "release-assets";
         release.assets.filter(asset => Object.values(platformRules).some(rule => rule.test(asset.name))).forEach(asset => {
@@ -264,6 +334,8 @@
     const state = document.querySelector("[data-release-state]");
     let cachedReleases = null;
     let renderedSignature = "";
+    let renderedMaintenanceState = null;
+    let maintenanceResumeTimer = 0;
     const makeReleaseSignature = releases => JSON.stringify(releases.map(release => [
       release.id,
       release.body,
@@ -271,35 +343,63 @@
     ]));
 
     const refreshReleases = async () => {
+      let availabilityConfirmed = !(downloadsRoot || changelogRoot);
       try {
+        if (downloadsRoot || changelogRoot) {
+          const maintenance = await getDownloadMaintenance();
+          availabilityConfirmed = true;
+          renderDownloadMaintenance(maintenance);
+          window.clearTimeout(maintenanceResumeTimer);
+          if (maintenance.active) {
+            const timeUntilResume = Date.parse(maintenance.resumesAt) - Date.now();
+            maintenanceResumeTimer = window.setTimeout(
+              refreshReleases,
+              timeUntilResume > 0 ? Math.min(timeUntilResume, 120000) : 120000
+            );
+            if (downloadsRoot) {
+              if (cachedReleases && changelogRoot) renderChangelog(cachedReleases);
+              return;
+            }
+          }
+        } else {
+          downloadsInMaintenance = false;
+        }
+
         const releases = await getReleases();
         cachedReleases = releases;
         const signature = makeReleaseSignature(releases);
-        if (signature !== renderedSignature) {
+        if (signature !== renderedSignature || downloadsInMaintenance !== renderedMaintenanceState) {
           renderDownloadPage(releases);
           renderChangelog(releases);
           renderHomeReleases(releases);
           renderedSignature = signature;
+          renderedMaintenanceState = downloadsInMaintenance;
         }
         if (state) {
           const checkedAt = new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit" }).format(new Date());
           state.textContent = `${Object.keys(platformRules).filter(platform => latestAssetRelease(releases, platform)).length} platform releases · Checked ${checkedAt}`;
         }
       } catch (error) {
+        if (!availabilityConfirmed) {
+          showMaintenanceFallback("Could not verify download availability. Downloads remain disabled until the status check succeeds.");
+        }
         if (cachedReleases) {
-          if (state) state.textContent = "Could not refresh · showing last checked releases";
+          if (downloadsInMaintenance && changelogRoot) renderChangelog(cachedReleases);
+          if (state && !downloadsInMaintenance) state.textContent = "Could not refresh · showing last checked releases";
           return;
         }
         const message = error instanceof Error ? error.message : "Unable to check GitHub Releases";
-        if (state) state.textContent = message;
-        document.querySelectorAll("[data-download-platform]").forEach(card => {
-          const target = card.querySelector("[data-assets]");
-          if (!target) return;
-          const empty = document.createElement("p");
-          empty.className = "empty-release";
-          empty.textContent = message;
-          target.replaceChildren(empty);
-        });
+        if (state && !downloadsInMaintenance) state.textContent = message;
+        if (!downloadsInMaintenance) {
+          document.querySelectorAll("[data-download-platform]").forEach(card => {
+            const target = card.querySelector("[data-assets]");
+            if (!target) return;
+            const empty = document.createElement("p");
+            empty.className = "empty-release";
+            empty.textContent = message;
+            target.replaceChildren(empty);
+          });
+        }
         homeReleaseTargets.forEach(target => {
           target.textContent = "Release data unavailable";
         });

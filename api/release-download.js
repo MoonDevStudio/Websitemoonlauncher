@@ -1,5 +1,6 @@
 const { Readable } = require("node:stream");
 const { pipeline } = require("node:stream/promises");
+const { isDownloadMaintenanceActive, resumesAtTimestamp } = require("../lib/download-maintenance");
 
 const repository = "moonlaunchermc/moonlauncher";
 const supportedAsset = /\.(?:exe|appimage|apk)$/i;
@@ -8,6 +9,15 @@ module.exports = async function handler(req, res) {
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
     return res.status(405).json({ error: "Method not allowed" });
+  }
+
+  if (isDownloadMaintenanceActive()) {
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Retry-After", new Date(resumesAtTimestamp).toUTCString());
+    return res.status(503).json({
+      error: "Downloads are temporarily unavailable during scheduled maintenance.",
+      resumesAt: new Date(resumesAtTimestamp).toISOString()
+    });
   }
 
   const GITHUB_TOKEN = process.env.GITHUB_TOKEN || process.env.MOON_GITHUB_TOKEN || process.env.moon_github_token;
