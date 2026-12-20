@@ -1,6 +1,10 @@
 const { Readable } = require("node:stream");
 const { pipeline } = require("node:stream/promises");
-const { isDownloadMaintenanceActive, resumesAtTimestamp } = require("../lib/download-maintenance");
+const {
+  isDownloadMaintenanceActive,
+  isPlatformDownloadMaintenanceActive,
+  resumesAtTimestamp
+} = require("../lib/download-maintenance");
 
 const repository = "moonlaunchermc/moonlauncher";
 const supportedAsset = /\.(?:exe|appimage|apk)$/i;
@@ -53,6 +57,17 @@ module.exports = async function handler(req, res) {
     const asset = release.assets?.find(item => String(item.id) === assetId);
     if (release.draft || !asset || asset.state !== "uploaded" || !supportedAsset.test(asset.name)) {
       return res.status(404).json({ error: "The requested release asset is unavailable." });
+    }
+    const platform = /\.apk$/i.test(asset.name)
+      ? "android"
+      : /\.appimage$/i.test(asset.name)
+        ? "linux"
+        : "windows";
+    if (isPlatformDownloadMaintenanceActive(platform)) {
+      res.setHeader("Cache-Control", "no-store");
+      return res.status(503).json({
+        error: "Android downloads remain under maintenance."
+      });
     }
 
     const downloadResponse = await fetch(`https://api.github.com/repos/${repository}/releases/assets/${assetId}`, {

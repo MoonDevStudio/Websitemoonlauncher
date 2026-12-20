@@ -18,7 +18,7 @@ Windows, Linux, and Android builds are available from the website. Android is a 
 
 Shared presentation and behavior live in `assets/site.css` and `assets/site.js`. Product claims follow the public launcher README; unverified mod-loader support is not shown as confirmed.
 
-Scheduled download availability is configured in `lib/download-maintenance.js`. The status endpoint drives the website UI, and the download endpoint enforces the same resume time server-side.
+Scheduled download availability is configured in `lib/download-maintenance.js`. Windows and Linux downloads resume at the configured time; Android APKs remain under maintenance until the platform status changes. The status endpoint drives the website UI, and the download endpoint enforces each platform's availability server-side.
 
 ## Local preview
 

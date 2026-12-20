@@ -128,7 +128,12 @@
       throw new Error(`Download status ${response.status}`);
     }
     const status = await response.json();
-    if (typeof status.active !== "boolean" || typeof status.resumesAt !== "string") {
+    if (
+      typeof status.active !== "boolean" ||
+      typeof status.resumesAt !== "string" ||
+      !status.platforms ||
+      !["windows", "linux", "android"].every(platform => typeof status.platforms[platform] === "boolean")
+    ) {
       throw new Error("Invalid download status response");
     }
     return status;
@@ -163,10 +168,14 @@
     return releases.find(release => release.assets?.some(asset => platformRules[platform].test(asset.name)));
   }
 
-  let downloadsInMaintenance = true;
+  let maintenancePlatforms = { windows: true, linux: true, android: true };
+
+  function platformForAsset(name) {
+    return Object.keys(platformRules).find(platform => platformRules[platform].test(name));
+  }
 
   function showMaintenanceFallback(message) {
-    downloadsInMaintenance = true;
+    maintenancePlatforms = { windows: true, linux: true, android: true };
     const notice = downloadsRoot?.querySelector("[data-download-maintenance]");
     const noticeMessage = notice?.querySelector("[data-download-maintenance-message]");
     if (notice) notice.hidden = false;
@@ -186,30 +195,45 @@
   }
 
   function renderDownloadMaintenance(status) {
-    downloadsInMaintenance = status.active;
-    const notice = downloadsRoot?.querySelector("[data-download-maintenance]");
-    if (notice) notice.hidden = !status.active;
-    if (!downloadsRoot || !status.active) return;
+    maintenancePlatforms = status.platforms;
+    const notice = downloadMaintenanceNotice;
+    const hasMaintenance = Object.values(maintenancePlatforms).some(Boolean);
+    if (notice) notice.hidden = !hasMaintenance;
+    if (!notice || !hasMaintenance) return;
 
-    const releaseDate = new Intl.DateTimeFormat("en-GB", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      hourCycle: "h23",
-      timeZone: "Asia/Jakarta"
-    }).format(new Date(status.resumesAt));
-    const noticeMessage = notice?.querySelector("[data-download-maintenance-message]");
-    if (noticeMessage) noticeMessage.textContent = `Downloads will resume automatically on ${releaseDate} WIB.`;
+    const countdownLine = notice.querySelector(".download-countdown-line");
+    if (countdownLine) countdownLine.hidden = !status.active;
+    const noticeMessage = notice.querySelector("[data-download-maintenance-message]");
+    if (noticeMessage && status.active) {
+      const releaseDate = new Intl.DateTimeFormat("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+        timeZone: "Asia/Jakarta"
+      }).format(new Date(status.resumesAt));
+      noticeMessage.textContent = `Windows and Linux downloads will resume automatically on ${releaseDate} WIB. Android downloads remain under maintenance.`;
+    } else if (noticeMessage) {
+      noticeMessage.textContent = "Windows and Linux downloads are online. Android downloads remain under maintenance.";
+    }
+
     const releaseState = document.querySelector("[data-release-state]");
-    if (releaseState) releaseState.textContent = "Downloads are temporarily unavailable";
+    if (releaseState) {
+      releaseState.textContent = status.active
+        ? "Windows, Linux, and Android downloads are temporarily unavailable"
+        : "Windows and Linux online · Android under maintenance";
+    }
     document.querySelectorAll("[data-download-platform]").forEach(card => {
       const target = card.querySelector("[data-assets]");
-      if (!target) return;
+      const platform = card.dataset.downloadPlatform;
+      if (!target || !maintenancePlatforms[platform]) return;
       const empty = document.createElement("p");
       empty.className = "empty-release";
-      empty.textContent = "Download links will return automatically when maintenance ends.";
+      empty.textContent = status.active
+        ? "Download links will return automatically when scheduled maintenance ends."
+        : "Android downloads remain temporarily unavailable.";
       target.replaceChildren(empty);
       const platformStatus = card.querySelector("[data-platform-release]");
       if (platformStatus) platformStatus.textContent = "Under maintenance";
@@ -222,6 +246,16 @@
       const target = card.querySelector("[data-assets]");
       const state = card.querySelector("[data-platform-release]");
       if (!target || !platformRules[platform]) return;
+      if (maintenancePlatforms[platform]) {
+        const empty = document.createElement("p");
+        empty.className = "empty-release";
+        empty.textContent = platform === "android"
+          ? "Android downloads remain temporarily unavailable."
+          : "Download links will return automatically when scheduled maintenance ends.";
+        target.replaceChildren(empty);
+        if (state) state.textContent = "Under maintenance";
+        return;
+      }
       const release = latestAssetRelease(releases, platform);
       target.replaceChildren();
       if (!release) {
@@ -242,8 +276,12 @@
 
     const status = document.querySelector("[data-release-state]");
     if (status) {
-      const available = Object.keys(platformRules).filter(platform => latestAssetRelease(releases, platform));
-      status.textContent = available.length ? `${available.length} platform release${available.length === 1 ? "" : "s"} available` : "No official release available yet.";
+      const available = Object.keys(platformRules).filter(platform =>
+        !maintenancePlatforms[platform] && latestAssetRelease(releases, platform)
+      );
+      status.textContent = available.length
+        ? `${available.length} platform release${available.length === 1 ? "" : "s"} available`
+        : "No official release available yet.";
     }
   }
 
@@ -252,6 +290,10 @@
       const platform = target.dataset.homeRelease;
       if (!platform || !platformRules[platform]) {
         target.textContent = "Release data unavailable";
+        return;
+      }
+      if (maintenancePlatforms[platform]) {
+        target.textContent = "Maintenance";
         return;
       }
       const release = latestAssetRelease(releases, platform);
@@ -297,15 +339,18 @@
         body.textContent = release.body.trim().slice(0, 1800);
         article.append(body);
       }
-      if (release.assets?.length && downloadsInMaintenance) {
-        const note = document.createElement("p");
-        note.className = "maintenance-inline";
-        note.textContent = "Downloads are temporarily unavailable during scheduled maintenance.";
-        article.append(note);
-      } else if (release.assets?.length) {
+      const availableAssets = release.assets?.filter(asset => {
+        const platform = platformForAsset(asset.name);
+        return platform && !maintenancePlatforms[platform];
+      });
+      const maintainedAssets = release.assets?.filter(asset => {
+        const platform = platformForAsset(asset.name);
+        return platform && maintenancePlatforms[platform];
+      });
+      if (availableAssets?.length) {
         const assets = document.createElement("div");
         assets.className = "release-assets";
-        release.assets.filter(asset => Object.values(platformRules).some(rule => rule.test(asset.name))).forEach(asset => {
+        availableAssets.forEach(asset => {
           const link = document.createElement("a");
           link.href = asset.browser_download_url;
           link.textContent = asset.name;
@@ -313,6 +358,14 @@
           assets.append(link);
         });
         article.append(assets);
+      }
+      if (maintainedAssets?.length) {
+        const note = document.createElement("p");
+        note.className = "maintenance-inline";
+        note.textContent = maintenancePlatforms.windows || maintenancePlatforms.linux
+          ? "Downloads remain under scheduled maintenance."
+          : "Android downloads remain under maintenance.";
+        article.append(note);
       }
       if (release.html_url) {
         const source = document.createElement("a");
@@ -328,13 +381,15 @@
   }
 
   const downloadsRoot = document.querySelector("[data-downloads-root]");
+  const downloadMaintenanceNotice = downloadsRoot?.querySelector("[data-download-maintenance]");
   const changelogRoot = document.querySelector("[data-changelog]");
   const homeReleaseTargets = document.querySelectorAll("[data-home-release]");
-  if (downloadsRoot || changelogRoot || homeReleaseTargets.length) {
+  const hasDownloadStatusTargets = Boolean(downloadsRoot || changelogRoot || homeReleaseTargets.length);
+  if (hasDownloadStatusTargets) {
     const state = document.querySelector("[data-release-state]");
     let cachedReleases = null;
     let renderedSignature = "";
-    let renderedMaintenanceState = null;
+    let renderedMaintenanceState = "";
     let maintenanceResumeTimer = 0;
     let maintenanceCountdownTimer = 0;
     const makeReleaseSignature = releases => JSON.stringify(releases.map(release => [
@@ -376,9 +431,9 @@
     };
 
     const refreshReleases = async () => {
-      let availabilityConfirmed = !(downloadsRoot || changelogRoot);
+      let availabilityConfirmed = !hasDownloadStatusTargets;
       try {
-        if (downloadsRoot || changelogRoot) {
+        if (hasDownloadStatusTargets) {
           const maintenance = await getDownloadMaintenance();
           availabilityConfirmed = true;
           renderDownloadMaintenance(maintenance);
@@ -391,41 +446,45 @@
               refreshReleases,
               timeUntilResume > 0 ? Math.min(timeUntilResume, 120000) : 120000
             );
-            if (downloadsRoot) {
+            if (downloadMaintenanceNotice) {
               if (cachedReleases && changelogRoot) renderChangelog(cachedReleases);
               return;
             }
           }
         } else {
-          downloadsInMaintenance = false;
+          maintenancePlatforms = { windows: false, linux: false, android: false };
         }
 
         const releases = await getReleases();
         cachedReleases = releases;
         const signature = makeReleaseSignature(releases);
-        if (signature !== renderedSignature || downloadsInMaintenance !== renderedMaintenanceState) {
+        const maintenanceSignature = JSON.stringify(maintenancePlatforms);
+        if (signature !== renderedSignature || maintenanceSignature !== renderedMaintenanceState) {
           renderDownloadPage(releases);
           renderChangelog(releases);
           renderHomeReleases(releases);
           renderedSignature = signature;
-          renderedMaintenanceState = downloadsInMaintenance;
+          renderedMaintenanceState = maintenanceSignature;
         }
         if (state) {
           const checkedAt = new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit" }).format(new Date());
-          state.textContent = `${Object.keys(platformRules).filter(platform => latestAssetRelease(releases, platform)).length} platform releases · Checked ${checkedAt}`;
+          const available = Object.keys(platformRules).filter(platform =>
+            !maintenancePlatforms[platform] && latestAssetRelease(releases, platform)
+          ).length;
+          state.textContent = `${available} platform releases available · Checked ${checkedAt}`;
         }
       } catch (error) {
         if (!availabilityConfirmed) {
           showMaintenanceFallback("Could not verify download availability. Downloads remain disabled until the status check succeeds.");
         }
         if (cachedReleases) {
-          if (downloadsInMaintenance && changelogRoot) renderChangelog(cachedReleases);
-          if (state && !downloadsInMaintenance) state.textContent = "Could not refresh · showing last checked releases";
+          if (Object.values(maintenancePlatforms).some(Boolean) && changelogRoot) renderChangelog(cachedReleases);
+          if (state && !Object.values(maintenancePlatforms).some(Boolean)) state.textContent = "Could not refresh · showing last checked releases";
           return;
         }
         const message = error instanceof Error ? error.message : "Unable to check GitHub Releases";
-        if (state && !downloadsInMaintenance) state.textContent = message;
-        if (!downloadsInMaintenance) {
+        if (state && !Object.values(maintenancePlatforms).some(Boolean)) state.textContent = message;
+        if (!Object.values(maintenancePlatforms).some(Boolean)) {
           document.querySelectorAll("[data-download-platform]").forEach(card => {
             const target = card.querySelector("[data-assets]");
             if (!target) return;

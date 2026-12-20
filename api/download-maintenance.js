@@ -1,4 +1,4 @@
-const { isDownloadMaintenanceActive, resumesAt } = require("../lib/download-maintenance");
+const { getDownloadMaintenanceStatus } = require("../lib/download-maintenance");
 
 module.exports = function handler(req, res) {
   if (req.method !== "GET") {
@@ -8,8 +8,5 @@ module.exports = function handler(req, res) {
 
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
-  return res.status(200).json({
-    active: isDownloadMaintenanceActive(),
-    resumesAt
-  });
+  return res.status(200).json(getDownloadMaintenanceStatus());
 };
