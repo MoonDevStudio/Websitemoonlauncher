@@ -799,6 +799,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .download-maintenance[hidden] { display: none; }
 .download-maintenance strong { display: block; color: var(--ink); }
 .download-maintenance p { margin: 6px 0 0; }
+.download-maintenance .download-countdown-line { color: var(--text); }
+.download-countdown { color: var(--accent-light); font: 600 1em var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .maintenance-inline { color: var(--muted); font-size: 13px; line-height: 1.6; }
 
 .release-list { display: grid; gap: 14px; }

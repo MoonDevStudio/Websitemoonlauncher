@@ -73,3 +73,9 @@ test("download status endpoint returns an uncached status", async () => {
   assert.equal(response.body.active, isDownloadMaintenanceActive());
   assert.equal(response.body.resumesAt, resumesAt);
 });
+
+test("download page shows a live countdown", () => {
+  const page = readFileSync("download.html", "utf8");
+  assert.match(page, /data-download-countdown role="timer"/);
+  assert.match(readFileSync("assets/site.js", "utf8"), /setInterval\(\(\) => \{\s*if \(!update\(\)\) return;/);
+});

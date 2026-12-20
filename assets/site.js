@@ -336,11 +336,44 @@
     let renderedSignature = "";
     let renderedMaintenanceState = null;
     let maintenanceResumeTimer = 0;
+    let maintenanceCountdownTimer = 0;
     const makeReleaseSignature = releases => JSON.stringify(releases.map(release => [
       release.id,
       release.body,
       release.assets?.map(asset => [asset.id, asset.name, asset.updated_at]) || []
     ]));
+    const formatCountdown = seconds => {
+      const days = Math.floor(seconds / 86400);
+      const hours = Math.floor((seconds % 86400) / 3600);
+      const minutes = Math.floor((seconds % 3600) / 60);
+      const remainingSeconds = seconds % 60;
+      const clock = [hours, minutes, remainingSeconds].map(value => String(value).padStart(2, "0")).join(":");
+      return days ? `${days}d ${clock}` : clock;
+    };
+    const startMaintenanceCountdown = resumesAt => {
+      const countdown = downloadsRoot?.querySelector("[data-download-countdown]");
+      if (!countdown) return;
+      const resumeTimestamp = Date.parse(resumesAt);
+      if (!Number.isFinite(resumeTimestamp)) throw new Error("Invalid download resume time");
+
+      window.clearInterval(maintenanceCountdownTimer);
+      const update = () => {
+        const remainingMilliseconds = resumeTimestamp - Date.now();
+        if (remainingMilliseconds <= 0) {
+          countdown.textContent = "Restoring downloads…";
+          return true;
+        }
+        countdown.textContent = formatCountdown(Math.ceil(remainingMilliseconds / 1000));
+        return false;
+      };
+      if (update()) return;
+      maintenanceCountdownTimer = window.setInterval(() => {
+        if (!update()) return;
+        window.clearInterval(maintenanceCountdownTimer);
+        window.clearTimeout(maintenanceResumeTimer);
+        maintenanceResumeTimer = window.setTimeout(refreshReleases, 0);
+      }, 1000);
+    };
 
     const refreshReleases = async () => {
       let availabilityConfirmed = !(downloadsRoot || changelogRoot);
@@ -350,7 +383,9 @@
           availabilityConfirmed = true;
           renderDownloadMaintenance(maintenance);
           window.clearTimeout(maintenanceResumeTimer);
+          window.clearInterval(maintenanceCountdownTimer);
           if (maintenance.active) {
+            startMaintenanceCountdown(maintenance.resumesAt);
             const timeUntilResume = Date.parse(maintenance.resumesAt) - Date.now();
             maintenanceResumeTimer = window.setTimeout(
               refreshReleases,
