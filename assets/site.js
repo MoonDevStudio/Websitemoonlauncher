@@ -174,8 +174,15 @@
     return Object.keys(platformRules).find(platform => platformRules[platform].test(name));
   }
 
+  function updatePlatformMaintenanceClasses() {
+    document.querySelectorAll("[data-download-platform]").forEach(card => {
+      card.classList.toggle("is-under-maintenance", Boolean(maintenancePlatforms[card.dataset.downloadPlatform]));
+    });
+  }
+
   function showMaintenanceFallback(message) {
     maintenancePlatforms = { windows: true, linux: true, android: true };
+    updatePlatformMaintenanceClasses();
     const notice = downloadsRoot?.querySelector("[data-download-maintenance]");
     const noticeMessage = notice?.querySelector("[data-download-maintenance-message]");
     if (notice) notice.hidden = false;
@@ -196,6 +203,7 @@
 
   function renderDownloadMaintenance(status) {
     maintenancePlatforms = status.platforms;
+    updatePlatformMaintenanceClasses();
     const notice = downloadMaintenanceNotice;
     const hasMaintenance = Object.values(maintenancePlatforms).some(Boolean);
     if (notice) notice.hidden = !hasMaintenance;
@@ -245,6 +253,7 @@
       const platform = card.dataset.downloadPlatform;
       const target = card.querySelector("[data-assets]");
       const state = card.querySelector("[data-platform-release]");
+      card.classList.toggle("is-under-maintenance", Boolean(maintenancePlatforms[platform]));
       if (!target || !platformRules[platform]) return;
       if (maintenancePlatforms[platform]) {
         const empty = document.createElement("p");

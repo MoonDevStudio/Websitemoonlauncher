@@ -104,6 +104,8 @@ Use short entrance and hover movement only to orient attention. Use the existing
 
 The public pages share a quiet animated night sky: a small crescent moon, layered violet-white stars, and an occasional shooting star. Keep the sky behind content, low contrast, pointer-inert, and decorative; never place essential information in it. Pause it while the tab is hidden and whenever reduced motion is enabled. In reduced-motion mode, keep the same moon and stars as a static backdrop.
 
+The Android maintenance card uses a slow violet orbit around its platform icon and a soft status pulse. Keep both animations exclusive to the Android card while it is under maintenance; reduced-motion users see a static icon and status.
+
 ## Imagery
 
 The home-page example is the latest published release tag for each platform, followed by a path to the official download assets. The release tags are fetched from GitHub; do not hard-code a single "latest" version across platforms. The hero uses an original, generated moonlit voxel landscape to represent the Minecraft Java destination, with a visible note that it is illustrative and not an in-app screenshot. Do not create a fake launcher dashboard or claim that an illustration is a product capture.

@@ -744,6 +744,33 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   color: var(--accent-light);
 }
 .platform-icon svg { width: 23px; height: 23px; }
+.platform-card.is-under-maintenance[data-download-platform="android"] .platform-icon { position: relative; }
+.platform-card.is-under-maintenance[data-download-platform="android"] .platform-icon::after {
+  position: absolute;
+  inset: -5px;
+  content: "";
+  border: 1px solid rgba(196, 169, 255, .24);
+  border-top-color: var(--accent-light);
+  border-right-color: rgba(196, 169, 255, .55);
+  border-radius: 17px;
+  animation: android-maintenance-orbit 5s linear infinite;
+}
+.platform-card.is-under-maintenance[data-download-platform="android"] [data-platform-release] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent-light);
+}
+.platform-card.is-under-maintenance[data-download-platform="android"] [data-platform-release]::before {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  content: "";
+  border-radius: 50%;
+  background: var(--accent-light);
+  box-shadow: 0 0 0 0 rgba(196, 169, 255, .42);
+  animation: android-maintenance-pulse 2s ease-out infinite;
+}
 .platform-tag { color: var(--subtle); font: 10px var(--mono); letter-spacing: .04em; text-transform: uppercase; }
 .platform-card h2 { margin: 23px 0 8px; color: var(--ink); font-size: 25px; letter-spacing: -.035em; }
 .platform-card > p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
@@ -1177,6 +1204,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   0%, 7%, 100% { opacity: 0; transform: translate3d(0, 0, 0) rotate(-35deg); }
   8% { opacity: .9; }
   15% { opacity: 0; transform: translate3d(38vw, 24vh, 0) rotate(-35deg); }
+}
+@keyframes android-maintenance-orbit {
+  to { transform: rotate(360deg); }
+}
+@keyframes android-maintenance-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(196, 169, 255, .42); }
+  75%, 100% { box-shadow: 0 0 0 7px rgba(196, 169, 255, 0); }
 }
 
 :root {
