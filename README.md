@@ -20,7 +20,7 @@ Shared presentation and behavior live in `assets/site.css` and `assets/site.js`.
 
 Scheduled download availability is configured in `lib/download-maintenance.js`. Windows and Linux downloads resume at the configured time; Android APKs remain under maintenance until the platform status changes. The status endpoint drives the website UI, and the download endpoint enforces each platform's availability server-side.
 
-The download page can calculate a selected release file's SHA-256 locally in the browser and open its VirusTotal hash report on request. The website does not scan or upload the file; a missing report or zero detections is inconclusive, and manual file uploads to VirusTotal may be shared with its security partners.
+The download page calculates a selected release file's SHA-256 locally and can open its VirusTotal hash report. When configured, it also offers an explicit-consent upload of a file whose hash matches the latest official GitHub release digest, polls VirusTotal for the analysis, and emails a summary to the site owner. VirusTotal may share submitted files and results; detections are counts, not a probability or a safety guarantee. The browser uploads directly to VirusTotal, not to this website's server.
 
 ## Local preview
 
@@ -52,3 +52,16 @@ The release listing and download endpoints read `GITHUB_TOKEN` in Vercel; existi
 Public release pages receive published release metadata; private release assets are streamed through a Vercel function. Alternatively, the admin dashboard can use a GitHub App installed only on `moonlaunchermc/moonlauncher` with **Contents: Read and write**, and set `ADMIN_PASSWORD`, `GITHUB_APP_ID`, `GITHUB_INSTALLATION_ID`, and `GITHUB_APP_PRIVATE_KEY`.
 
 The browser uploads files directly to a selected GitHub Release draft, avoiding serverless request-size limits. Publish the release from the admin panel to make assets public. GitHub's maximum release asset size is 2 GB per file.
+
+## Configure VirusTotal scans and email reports
+
+The optional scan service remains unavailable until all required values are set in Vercel and the deployment is redeployed. Add:
+
+- `VIRUSTOTAL_API_KEY`: a VirusTotal API key with file-upload and report-read access under the account's plan.
+- `RESEND_API_KEY`: API key for the Resend account.
+- `RESEND_FROM_EMAIL`: sender address on a domain verified with Resend.
+- `SCAN_REPORT_EMAIL`: private recipient address for scan reports; it is not exposed to the browser.
+- `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`: a Cloudflare Turnstile widget configured for the production website hostname.
+- `SCAN_JOB_SECRET`: a cryptographically random secret of at least 32 characters for signing temporary scan jobs.
+
+The existing `GITHUB_TOKEN` must be able to read release metadata. Never put these credentials in frontend files or send them over chat. Scans are limited to the latest published platform release and require the selected file to match GitHub's published SHA-256 digest. The browser submits the file directly to VirusTotal only after the user checks the consent box. VirusTotal can share uploaded files and reports with its security community. Keep the download page open while it polls for results and sends the email. VirusTotal quotas and file-size limits depend on the account; the browser's local hashing limit is 256 MiB.

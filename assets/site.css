@@ -855,6 +855,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .file-reputation-result { display: grid; justify-items: start; gap: 8px; min-width: 0; }
 .file-reputation-result[hidden] { display: none; }
 .file-reputation-result code { max-width: 100%; color: var(--accent-light); font: 10px/1.6 var(--mono); overflow-wrap: anywhere; }
+.file-reputation-consent { display: flex; align-items: flex-start; gap: 9px; max-width: 68ch; color: var(--text); font-size: 12px; line-height: 1.65; }
+.file-reputation-consent input { flex: 0 0 auto; width: 17px; height: 17px; margin: 2px 0 0; accent-color: var(--accent); }
+.file-reputation button:disabled { cursor: not-allowed; opacity: .55; }
+.file-reputation-turnstile { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+.file-reputation-scan-result { max-width: 68ch; margin: 0; color: var(--text); font-size: 12px; line-height: 1.65; }
 .file-reputation-note { font-size: 11px !important; }
 
 .release-list { display: grid; gap: 14px; }

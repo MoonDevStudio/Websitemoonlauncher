@@ -189,11 +189,17 @@ test("download page shows a live countdown", () => {
   assert.match(readFileSync("assets/site.js", "utf8"), /setInterval\(\(\) => \{\s*if \(!update\(\)\) return;/);
 });
 
-test("VirusTotal checks use a local file hash and make no clean-file promise", () => {
+test("VirusTotal scan requires consent and distinguishes detector counts from probabilities", () => {
   const script = readFileSync("assets/site.js", "utf8");
   assert.match(script, /crypto\.subtle\.digest\("SHA-256", await file\.arrayBuffer\(\)\)/);
   assert.match(script, /https:\/\/www\.virustotal\.com\/gui\/file\/\$\{sha256\}/);
-  assert.match(script, /The file is not uploaded by this check/);
-  assert.match(script, /zero detections is not proof that a file is safe/);
-  assert.match(script, /file\.size > maxReputationCheckSize/);
+  assert.match(script, /consent\.checked/);
+  assert.match(script, /not a virus probability/);
+  assert.match(script, /file and scan results may be shared/);
+  assert.match(script, /selectedFile\.size > maxReputationCheckSize/);
+
+  const api = readFileSync("api/virus-scan.js", "utf8");
+  assert.match(api, /body\.consent !== true/);
+  assert.match(api, /asset\.digest/);
+  assert.match(api, /Idempotency-Key/);
 });

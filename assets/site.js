@@ -168,19 +168,29 @@
   const formatFileSize = bytes => new Intl.NumberFormat("en", {
     maximumFractionDigits: 1
   }).format(bytes / (1024 * 1024));
+  let virusScanConfiguration;
 
-  function makeFileReputationCheck(platform, assets) {
+  function getVirusScanConfiguration() {
+    if (!virusScanConfiguration) {
+      virusScanConfiguration = fetch("/api/virus-scan")
+        .then(response => response.ok ? response.json() : Promise.reject(new Error("Scan service unavailable")))
+        .catch(() => ({ configured: false }));
+    }
+    return virusScanConfiguration;
+  }
+
+  function makeFileReputationCheck(platform, release, assets) {
     const section = document.createElement("section");
     section.className = "file-reputation";
 
     const heading = document.createElement("h3");
-    heading.textContent = "VirusTotal reputation lookup";
+    heading.textContent = "Optional VirusTotal file scan";
     const explanation = document.createElement("p");
-    explanation.textContent = "Moon Launcher does not scan or certify files. Select your downloaded release file to calculate its SHA-256 on this device; a matching filename alone cannot prove where a file came from. Only the hash is sent to VirusTotal if you open its report. The file is not uploaded by this check. A missing report or zero detections is not proof that a file is safe.";
+    explanation.textContent = "Choose the official file you downloaded to calculate its SHA-256 locally and verify it against the published GitHub digest. If you consent, the file is uploaded to VirusTotal for analysis; VirusTotal may share submitted files and results with its security community. A summary is emailed to the Moon Launcher project owner. Keep this page open until the report arrives. Results are engine detections, not a probability or a guarantee of safety.";
 
     const label = document.createElement("label");
     label.className = "button button-secondary file-reputation-select";
-    label.textContent = "Select downloaded file";
+    label.append(document.createTextNode("Select downloaded file"));
     const input = document.createElement("input");
     input.type = "file";
     input.accept = platformRules[platform].source.replace(/^\^/, "").replace(/\$$/, "");
@@ -191,6 +201,10 @@
     status.className = "file-reputation-status";
     status.setAttribute("aria-live", "polite");
     status.textContent = "SHA-256 is calculated locally. VirusTotal may not have a report for every file.";
+    const serviceStatus = document.createElement("p");
+    serviceStatus.className = "file-reputation-status";
+    serviceStatus.setAttribute("aria-live", "polite");
+    serviceStatus.textContent = "Checking scan service availability…";
 
     const result = document.createElement("div");
     result.className = "file-reputation-result";
@@ -200,47 +214,263 @@
     report.className = "text-button";
     report.target = "_blank";
     report.rel = "noreferrer noopener";
-    report.textContent = "Open VirusTotal hash report ↗";
-    result.append(hash, report);
+    report.textContent = "Open VirusTotal report ↗";
+    const scanResult = document.createElement("p");
+    scanResult.className = "file-reputation-scan-result";
+    result.append(hash, report, scanResult);
 
-    const limitation = document.createElement("p");
-    limitation.className = "file-reputation-note";
-    limitation.textContent = `Files larger than ${formatFileSize(maxReputationCheckSize)} MB are not checked here. If VirusTotal has no report, a manual upload is separate and may share the file with its security partners.`;
+    const consentLabel = document.createElement("label");
+    consentLabel.className = "file-reputation-consent";
+    const consent = document.createElement("input");
+    consent.type = "checkbox";
+    consentLabel.append(consent, document.createTextNode(" I agree to upload this file to VirusTotal. I understand the file and scan results may be shared with VirusTotal's security community, and a report will be emailed to the project owner."));
+
+    const scanButton = document.createElement("button");
+    scanButton.type = "button";
+    scanButton.className = "button button-secondary";
+    scanButton.textContent = "Upload and scan";
+    scanButton.disabled = true;
+    const turnstileContainer = document.createElement("div");
+    turnstileContainer.className = "file-reputation-turnstile";
+
+    let selectedFile;
+    let selectedAsset;
+    let sha256;
+    let fileMatchesDigest = false;
+    let activeJobToken;
+    let serviceReady = false;
+    let busy = false;
+    let widgetId;
+
+    const updateButton = () => {
+      input.disabled = busy || Boolean(activeJobToken);
+      consent.disabled = busy || Boolean(activeJobToken);
+      scanButton.disabled = busy || (!activeJobToken && (
+        !serviceReady || !selectedFile || !fileMatchesDigest ||
+        !sha256 || !consent.checked || selectedFile.size > maxReputationCheckSize
+      ));
+      scanButton.textContent = activeJobToken ? "Check scan status" : "Upload and scan";
+    };
+
+    getVirusScanConfiguration().then(configuration => {
+      if (!configuration.configured || !configuration.siteKey) {
+        serviceStatus.textContent = "Live uploads and email reports are not available on this website yet.";
+        return;
+      }
+      serviceReady = true;
+      serviceStatus.textContent = `Scan service available. Browser hashing is limited to ${formatFileSize(maxReputationCheckSize)} MiB.`;
+      updateButton();
+    });
 
     input.addEventListener("change", async () => {
       result.hidden = true;
-      const file = input.files?.[0];
+      selectedFile = input.files?.[0];
       input.value = "";
-      if (!file) return;
-      if (!assets.some(asset => asset.name === file.name)) {
-        status.textContent = "Choose a file whose name matches one of the release assets listed above.";
+      selectedAsset = selectedFile && assets.find(asset => asset.name === selectedFile.name && asset.size === selectedFile.size);
+      sha256 = null;
+      fileMatchesDigest = false;
+      consent.checked = false;
+      if (!selectedFile) {
+        updateButton();
         return;
       }
-      if (file.size > maxReputationCheckSize) {
-        status.textContent = `This file is ${formatFileSize(file.size)} MiB, above the ${formatFileSize(maxReputationCheckSize)} MiB local-check limit. No file was uploaded.`;
+      if (!selectedAsset) {
+        status.textContent = "Choose a file whose name and size match one of the official release assets listed above.";
+        updateButton();
+        return;
+      }
+      if (selectedFile.size > maxReputationCheckSize) {
+        status.textContent = `This file exceeds the ${formatFileSize(maxReputationCheckSize)} MiB in-browser hash limit. No file was uploaded.`;
+        updateButton();
         return;
       }
       if (!window.crypto?.subtle) {
         status.textContent = "Secure local SHA-256 is unavailable in this browser. No scan was performed.";
+        updateButton();
         return;
       }
 
+      const file = selectedFile;
       status.textContent = "Calculating SHA-256 on this device…";
       try {
         const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
-        const sha256 = [...new Uint8Array(digest)]
+        if (selectedFile !== file) return;
+        sha256 = [...new Uint8Array(digest)]
           .map(byte => byte.toString(16).padStart(2, "0"))
           .join("");
         hash.textContent = `SHA-256 ${sha256}`;
         report.href = `https://www.virustotal.com/gui/file/${sha256}`;
         result.hidden = false;
-        status.textContent = "Hash calculated locally. Open the report to check whether VirusTotal has scan results.";
+        if (!selectedAsset.digest) {
+          status.textContent = "GitHub does not provide a SHA-256 digest for this release asset. You can view the hash report, but this file cannot be uploaded through the website scan.";
+        } else if (selectedAsset.digest.toLowerCase() !== `sha256:${sha256}`) {
+          status.textContent = "The file's hash does not match the official GitHub digest. Do not upload it as an official release file.";
+        } else {
+          fileMatchesDigest = true;
+          status.textContent = "The file matches the published GitHub SHA-256 digest. Review the disclosure, then choose whether to upload it for scanning.";
+        }
       } catch {
-        status.textContent = "Could not calculate this file's hash. No file was uploaded or scanned.";
+        if (selectedFile !== file) return;
+        status.textContent = "Could not calculate this file's hash. No file was uploaded.";
+      }
+      updateButton();
+    });
+
+    function loadTurnstile() {
+      if (window.turnstile) return Promise.resolve();
+      if (window.moonLauncherTurnstile) return window.moonLauncherTurnstile;
+      window.moonLauncherTurnstile = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        script.async = true;
+        script.defer = true;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error("Could not load the anti-abuse check."));
+        document.head.append(script);
+      });
+      return window.moonLauncherTurnstile;
+    }
+
+    async function uploadFile(uploadUrl, file) {
+      if (typeof DataTransfer !== "function") {
+        throw new Error("This browser cannot prepare a secure file upload. Try a current browser.");
+      }
+      const iframe = document.createElement("iframe");
+      iframe.name = `moon-scan-upload-${crypto.randomUUID()}`;
+      iframe.hidden = true;
+      iframe.title = "VirusTotal upload response";
+      document.body.append(iframe);
+
+      const form = document.createElement("form");
+      form.method = "POST";
+      form.enctype = "multipart/form-data";
+      form.action = uploadUrl;
+      form.target = iframe.name;
+      form.hidden = true;
+      const uploadInput = document.createElement("input");
+      uploadInput.type = "file";
+      uploadInput.name = "file";
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      uploadInput.files = transfer.files;
+      form.append(uploadInput);
+      document.body.append(form);
+      form.submit();
+      form.remove();
+      return iframe;
+    }
+
+    async function checkReport(jobToken, uploadFrame) {
+      status.textContent = "File uploaded. VirusTotal is analysing it; this can take a few minutes. Keep this page open.";
+      for (let attempt = 0; attempt < 30; attempt += 1) {
+        await new Promise(resolve => window.setTimeout(resolve, attempt === 0 ? 5000 : 10000));
+        const response = await fetch("/api/virus-scan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "report", jobToken })
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (response.status === 202) continue;
+        if (!response.ok) throw new Error(payload.error || "Could not retrieve the scan report.");
+
+        const stats = payload.stats;
+        const total = Object.values(stats).reduce((sum, value) => sum + value, 0);
+        scanResult.textContent = `Malicious: ${stats.malicious}; suspicious: ${stats.suspicious}; total engines: ${total}. These are engine counts, not a virus probability. The report email was sent.`;
+        result.hidden = false;
+        status.textContent = "VirusTotal analysis is complete. A report was emailed to the project owner.";
+        uploadFrame?.remove();
+        activeJobToken = null;
+        return;
+      }
+      throw new Error("VirusTotal has not finished yet. Keep this page open and try again later; no email was sent yet.");
+    }
+
+    async function startScan(turnstileToken) {
+      let uploadFrame;
+      try {
+        status.textContent = "Verifying the official release and preparing the upload…";
+        const response = await fetch("/api/virus-scan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "start",
+            consent: consent.checked,
+            fileName: selectedFile.name,
+            fileSize: selectedFile.size,
+            sha256,
+            platform,
+            releaseId: release.id,
+            assetId: selectedAsset.id,
+            turnstileToken
+          })
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || "Could not start the VirusTotal scan.");
+        activeJobToken = payload.jobToken;
+        uploadFrame = await uploadFile(payload.uploadUrl, selectedFile);
+        await checkReport(payload.jobToken, uploadFrame);
+      } catch (error) {
+        if (uploadFrame) uploadFrame.remove();
+        status.textContent = error instanceof Error ? error.message : "The scan could not be completed.";
+      } finally {
+        busy = false;
+        updateButton();
+        if (widgetId !== undefined && window.turnstile) window.turnstile.reset(widgetId);
+      }
+    }
+
+    consent.addEventListener("change", updateButton);
+    scanButton.addEventListener("click", async () => {
+      if (activeJobToken) {
+        busy = true;
+        updateButton();
+        try {
+          await checkReport(activeJobToken);
+        } catch (error) {
+          status.textContent = error instanceof Error ? error.message : "The scan report is not ready yet.";
+        } finally {
+          busy = false;
+          updateButton();
+        }
+        return;
+      }
+      if (!selectedFile || !selectedAsset || !sha256 || !consent.checked || !serviceReady || busy) return;
+      busy = true;
+      updateButton();
+      try {
+        await loadTurnstile();
+        if (widgetId === undefined) {
+          const configuration = await getVirusScanConfiguration();
+          widgetId = window.turnstile.render(turnstileContainer, {
+            sitekey: configuration.siteKey,
+            action: "launcher_scan",
+            size: "invisible",
+            callback: token => startScan(token),
+            "error-callback": () => {
+              busy = false;
+              status.textContent = "The anti-abuse check failed. Try again.";
+              updateButton();
+            },
+            "expired-callback": () => {
+              busy = false;
+              status.textContent = "The anti-abuse check expired. Try again.";
+              updateButton();
+            }
+          });
+        }
+        window.turnstile.execute(widgetId);
+      } catch (error) {
+        busy = false;
+        status.textContent = error instanceof Error ? error.message : "The anti-abuse check could not start.";
+        updateButton();
       }
     });
 
-    section.append(heading, explanation, label, status, result, limitation);
+    const limitation = document.createElement("p");
+    limitation.className = "file-reputation-note";
+    limitation.textContent = "No scan or email is started until you select a file and explicitly agree above. A zero-detection result is not proof that a file is safe.";
+
+    section.append(heading, explanation, label, status, serviceStatus, result, consentLabel, scanButton, turnstileContainer, limitation);
     return section;
   }
 
@@ -361,7 +591,7 @@
       }
       const platformAssets = release.assets.filter(asset => platformRules[platform].test(asset.name));
       platformAssets.forEach(asset => target.append(makeAssetLink(asset)));
-      target.append(makeFileReputationCheck(platform, platformAssets));
+      target.append(makeFileReputationCheck(platform, release, platformAssets));
       if (state) state.textContent = `${release.tag_name} · ${formatDate(release.published_at || release.created_at)}`;
     });
 

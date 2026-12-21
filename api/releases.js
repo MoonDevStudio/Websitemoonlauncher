@@ -46,6 +46,10 @@ module.exports = async function handler(req, res) {
           .map(asset => ({
             id: asset.id,
             name: asset.name,
+            digest: typeof asset.digest === "string" && /^sha256:[a-f0-9]{64}$/i.test(asset.digest)
+              ? asset.digest.toLowerCase()
+              : null,
+            size: asset.size,
             updated_at: asset.updated_at,
             browser_download_url: `/api/release-download?releaseId=${encodeURIComponent(release.id)}&assetId=${encodeURIComponent(asset.id)}`
           }))
