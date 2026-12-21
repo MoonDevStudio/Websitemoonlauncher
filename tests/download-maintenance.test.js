@@ -191,19 +191,11 @@ test("download page shows a live countdown", () => {
 
 test("Download page no longer renders a VirusTotal scan panel", () => {
   const script = readFileSync("assets/site.js", "utf8");
-  assert.doesNotMatch(script, /target\.append\(makeFileReputationCheck/);
+  assert.doesNotMatch(script, /VirusTotal|file-reputation|makeFileReputationCheck/);
   assert.doesNotMatch(readFileSync("download.html", "utf8"), /VirusTotal|file-reputation/);
 });
 
-test("VirusTotal scan implementation requires consent and distinguishes detector counts from probabilities", () => {
-  const script = readFileSync("assets/site.js", "utf8");
-  assert.match(script, /crypto\.subtle\.digest\("SHA-256", await file\.arrayBuffer\(\)\)/);
-  assert.match(script, /https:\/\/www\.virustotal\.com\/gui\/file\/\$\{sha256\}/);
-  assert.match(script, /consent\.checked/);
-  assert.match(script, /not a virus probability/);
-  assert.match(script, /file and scan results may be shared/);
-  assert.match(script, /selectedFile\.size > maxReputationCheckSize/);
-
+test("VirusTotal API still requires consent and idempotently emails reports", () => {
   const api = readFileSync("api/virus-scan.js", "utf8");
   assert.match(api, /body\.consent !== true/);
   assert.match(api, /asset\.digest/);

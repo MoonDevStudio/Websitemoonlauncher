@@ -20,7 +20,7 @@ Shared presentation and behavior live in `assets/site.css` and `assets/site.js`.
 
 Scheduled download availability is configured in `lib/download-maintenance.js`. Windows and Linux downloads resume at the configured time; Android APKs remain under maintenance until the platform status changes. The status endpoint drives the website UI, and the download endpoint enforces each platform's availability server-side.
 
-The download page calculates a selected release file's SHA-256 locally and can open its VirusTotal hash report. When configured, it also offers an explicit-consent upload of a file whose hash matches the latest official GitHub release digest, polls VirusTotal for the analysis, and emails a summary to the site owner. VirusTotal may share submitted files and results; detections are counts, not a probability or a safety guarantee. The browser uploads directly to VirusTotal, not to this website's server.
+The public Download page currently provides release downloads only. It has no VirusTotal lookup, file-upload, or scan controls, and visiting the page does not upload files or trigger scan emails.
 
 ## Local preview
 
