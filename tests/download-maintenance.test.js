@@ -188,3 +188,12 @@ test("download page shows a live countdown", () => {
   assert.match(page, /data-download-countdown role="timer"/);
   assert.match(readFileSync("assets/site.js", "utf8"), /setInterval\(\(\) => \{\s*if \(!update\(\)\) return;/);
 });
+
+test("VirusTotal checks use a local file hash and make no clean-file promise", () => {
+  const script = readFileSync("assets/site.js", "utf8");
+  assert.match(script, /crypto\.subtle\.digest\("SHA-256", await file\.arrayBuffer\(\)\)/);
+  assert.match(script, /https:\/\/www\.virustotal\.com\/gui\/file\/\$\{sha256\}/);
+  assert.match(script, /The file is not uploaded by this check/);
+  assert.match(script, /zero detections is not proof that a file is safe/);
+  assert.match(script, /file\.size > maxReputationCheckSize/);
+});

@@ -164,6 +164,86 @@
     return link;
   }
 
+  const maxReputationCheckSize = 256 * 1024 * 1024;
+  const formatFileSize = bytes => new Intl.NumberFormat("en", {
+    maximumFractionDigits: 1
+  }).format(bytes / (1024 * 1024));
+
+  function makeFileReputationCheck(platform, assets) {
+    const section = document.createElement("section");
+    section.className = "file-reputation";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "VirusTotal reputation lookup";
+    const explanation = document.createElement("p");
+    explanation.textContent = "Moon Launcher does not scan or certify files. Select your downloaded release file to calculate its SHA-256 on this device; a matching filename alone cannot prove where a file came from. Only the hash is sent to VirusTotal if you open its report. The file is not uploaded by this check. A missing report or zero detections is not proof that a file is safe.";
+
+    const label = document.createElement("label");
+    label.className = "button button-secondary file-reputation-select";
+    label.textContent = "Select downloaded file";
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = platformRules[platform].source.replace(/^\^/, "").replace(/\$$/, "");
+    input.setAttribute("aria-label", `Select downloaded ${platform} launcher file`);
+    label.append(input);
+
+    const status = document.createElement("p");
+    status.className = "file-reputation-status";
+    status.setAttribute("aria-live", "polite");
+    status.textContent = "SHA-256 is calculated locally. VirusTotal may not have a report for every file.";
+
+    const result = document.createElement("div");
+    result.className = "file-reputation-result";
+    result.hidden = true;
+    const hash = document.createElement("code");
+    const report = document.createElement("a");
+    report.className = "text-button";
+    report.target = "_blank";
+    report.rel = "noreferrer noopener";
+    report.textContent = "Open VirusTotal hash report ↗";
+    result.append(hash, report);
+
+    const limitation = document.createElement("p");
+    limitation.className = "file-reputation-note";
+    limitation.textContent = `Files larger than ${formatFileSize(maxReputationCheckSize)} MB are not checked here. If VirusTotal has no report, a manual upload is separate and may share the file with its security partners.`;
+
+    input.addEventListener("change", async () => {
+      result.hidden = true;
+      const file = input.files?.[0];
+      input.value = "";
+      if (!file) return;
+      if (!assets.some(asset => asset.name === file.name)) {
+        status.textContent = "Choose a file whose name matches one of the release assets listed above.";
+        return;
+      }
+      if (file.size > maxReputationCheckSize) {
+        status.textContent = `This file is ${formatFileSize(file.size)} MiB, above the ${formatFileSize(maxReputationCheckSize)} MiB local-check limit. No file was uploaded.`;
+        return;
+      }
+      if (!window.crypto?.subtle) {
+        status.textContent = "Secure local SHA-256 is unavailable in this browser. No scan was performed.";
+        return;
+      }
+
+      status.textContent = "Calculating SHA-256 on this device…";
+      try {
+        const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+        const sha256 = [...new Uint8Array(digest)]
+          .map(byte => byte.toString(16).padStart(2, "0"))
+          .join("");
+        hash.textContent = `SHA-256 ${sha256}`;
+        report.href = `https://www.virustotal.com/gui/file/${sha256}`;
+        result.hidden = false;
+        status.textContent = "Hash calculated locally. Open the report to check whether VirusTotal has scan results.";
+      } catch {
+        status.textContent = "Could not calculate this file's hash. No file was uploaded or scanned.";
+      }
+    });
+
+    section.append(heading, explanation, label, status, result, limitation);
+    return section;
+  }
+
   function latestAssetRelease(releases, platform) {
     return releases.find(release => release.assets?.some(asset => platformRules[platform].test(asset.name)));
   }
@@ -279,7 +359,9 @@
         if (state) state.textContent = "No release";
         return;
       }
-      release.assets.filter(asset => platformRules[platform].test(asset.name)).forEach(asset => target.append(makeAssetLink(asset)));
+      const platformAssets = release.assets.filter(asset => platformRules[platform].test(asset.name));
+      platformAssets.forEach(asset => target.append(makeAssetLink(asset)));
+      target.append(makeFileReputationCheck(platform, platformAssets));
       if (state) state.textContent = `${release.tag_name} · ${formatDate(release.published_at || release.created_at)}`;
     });
 
