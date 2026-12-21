@@ -591,7 +591,6 @@
       }
       const platformAssets = release.assets.filter(asset => platformRules[platform].test(asset.name));
       platformAssets.forEach(asset => target.append(makeAssetLink(asset)));
-      target.append(makeFileReputationCheck(platform, release, platformAssets));
       if (state) state.textContent = `${release.tag_name} · ${formatDate(release.published_at || release.created_at)}`;
     });
 

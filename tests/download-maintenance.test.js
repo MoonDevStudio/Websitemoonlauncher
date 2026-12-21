@@ -189,7 +189,13 @@ test("download page shows a live countdown", () => {
   assert.match(readFileSync("assets/site.js", "utf8"), /setInterval\(\(\) => \{\s*if \(!update\(\)\) return;/);
 });
 
-test("VirusTotal scan requires consent and distinguishes detector counts from probabilities", () => {
+test("Download page no longer renders a VirusTotal scan panel", () => {
+  const script = readFileSync("assets/site.js", "utf8");
+  assert.doesNotMatch(script, /target\.append\(makeFileReputationCheck/);
+  assert.doesNotMatch(readFileSync("download.html", "utf8"), /VirusTotal|file-reputation/);
+});
+
+test("VirusTotal scan implementation requires consent and distinguishes detector counts from probabilities", () => {
   const script = readFileSync("assets/site.js", "utf8");
   assert.match(script, /crypto\.subtle\.digest\("SHA-256", await file\.arrayBuffer\(\)\)/);
   assert.match(script, /https:\/\/www\.virustotal\.com\/gui\/file\/\$\{sha256\}/);
