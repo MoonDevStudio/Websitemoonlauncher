@@ -5,9 +5,36 @@ const {
   isPlatformDownloadMaintenanceActive,
   resumesAtTimestamp
 } = require("../lib/download-maintenance");
+const {
+  getDownloadAbuseConfig,
+  enforceDownloadAbuse,
+  sendAbuseResponse
+} = require("../lib/download-abuse");
 
 const repository = "moonlaunchermc/moonlauncher";
 const supportedAsset = /\.(?:exe|appimage|apk)$/i;
+
+async function checkDownloadAbuse(req, res, config, signal) {
+  if (config.state === "disabled") {
+    res.setHeader("X-Download-Abuse-Protection", "disabled");
+    return false;
+  }
+  try {
+    const result = await enforceDownloadAbuse(req, signal, config);
+    res.setHeader("X-Download-Abuse-Protection", "active");
+    if (!result.blocked) return false;
+    sendAbuseResponse(res, result);
+    return true;
+  } catch (error) {
+    console.error("Download abuse protection failed:", error.message);
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Retry-After", "30");
+    res.status(503).json({
+      error: "Download protection is temporarily unavailable. Try again shortly."
+    });
+    return true;
+  }
+}
 
 module.exports = async function handler(req, res) {
   if (req.method !== "GET") {
@@ -30,6 +57,14 @@ module.exports = async function handler(req, res) {
     return res.status(503).json({ error: "The release service is not configured." });
   }
 
+  const abuseConfig = getDownloadAbuseConfig();
+  if (abuseConfig.state === "misconfigured") {
+    console.error("Download abuse protection environment variables are incomplete or invalid.");
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(503).json({ error: "Download protection is not configured correctly." });
+  }
+  if (await checkDownloadAbuse(req, res, abuseConfig, "download")) return;
+
   const releaseId = req.query?.releaseId;
   const assetId = req.query?.assetId;
   if (
@@ -38,6 +73,7 @@ module.exports = async function handler(req, res) {
     !/^\d+$/.test(releaseId) ||
     !/^\d+$/.test(assetId)
   ) {
+    if (await checkDownloadAbuse(req, res, abuseConfig, "invalid")) return;
     return res.status(400).json({ error: "A valid release and asset are required." });
   }
 
@@ -50,12 +86,14 @@ module.exports = async function handler(req, res) {
   try {
     const releaseResponse = await fetch(`https://api.github.com/repos/${repository}/releases/${releaseId}`, { headers });
     if (!releaseResponse.ok) {
+      if (releaseResponse.status === 404 && await checkDownloadAbuse(req, res, abuseConfig, "invalid")) return;
       return res.status(releaseResponse.status === 404 ? 404 : 502).json({ error: "The requested release is unavailable." });
     }
 
     const release = await releaseResponse.json();
     const asset = release.assets?.find(item => String(item.id) === assetId);
     if (release.draft || !asset || asset.state !== "uploaded" || !supportedAsset.test(asset.name)) {
+      if (await checkDownloadAbuse(req, res, abuseConfig, "invalid")) return;
       return res.status(404).json({ error: "The requested release asset is unavailable." });
     }
     const platform = /\.apk$/i.test(asset.name)

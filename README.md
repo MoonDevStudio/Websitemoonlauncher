@@ -22,6 +22,16 @@ Scheduled download availability is configured in `lib/download-maintenance.js`. 
 
 The public Download page currently provides release downloads only. It has no VirusTotal lookup, file-upload, or scan controls, and visiting the page does not upload files or trigger scan emails.
 
+## Automatic download abuse protection
+
+The release-download endpoint can count requests per client IP using Vercel's `x-forwarded-for` header and persistent Upstash Redis storage. The rules are:
+
+- More than 20 download requests in 10 minutes, or more than 10 malformed/nonexistent release or asset requests in 5 minutes, counts as one violation.
+- A violation blocks that IP for 24 hours. Three violations within 7 days create a permanent ban.
+- IP addresses are HMAC-hashed before being stored; raw addresses are not written to Redis. This detects request patterns only—it cannot tell whether somebody copies a file after downloading it.
+
+Enable the protection by setting `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, and a random `DOWNLOAD_IP_HASH_SECRET` of at least 32 characters in Vercel, then redeploy. Without all three settings the protection is inactive and downloads continue normally. If the settings are incomplete or Redis is unavailable after enabling, downloads fail closed with HTTP 503 rather than silently bypassing the protection. Rotating the hash secret resets existing bans and strike history.
+
 ## Local preview
 
 Run a static server from the repository root, for example:
