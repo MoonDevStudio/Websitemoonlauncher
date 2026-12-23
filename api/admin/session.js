@@ -1,6 +1,57 @@
 const crypto = require("node:crypto");
 
 const repository = "moonlaunchermc/moonlauncher";
+const websiteRepository = "MoonDevStudio/Websitemoonlauncher";
+
+async function getWebsiteTokenAccess(token) {
+  if (!token) {
+    return {
+      websiteToken: "",
+      websiteTokenError: "Set ADMIN_GITHUB_TOKEN in Vercel with Contents: Read and write access to MoonDevStudio/Websitemoonlauncher."
+    };
+  }
+
+  try {
+    const response = await fetch(`https://api.github.com/repos/${websiteRepository}`, {
+      headers: {
+        Accept: "application/vnd.github+json",
+        Authorization: `Bearer ${token}`,
+        "X-GitHub-Api-Version": "2022-11-28"
+      },
+      signal: AbortSignal.timeout(8000)
+    });
+    if (response.status === 401) {
+      return {
+        websiteToken: "",
+        websiteTokenError: "ADMIN_GITHUB_TOKEN is invalid or expired. Update it in Vercel and redeploy."
+      };
+    }
+    if (!response.ok) {
+      return {
+        websiteToken: "",
+        websiteTokenError: "ADMIN_GITHUB_TOKEN cannot access MoonDevStudio/Websitemoonlauncher."
+      };
+    }
+
+    const data = await response.json();
+    if (
+      typeof data.full_name !== "string" ||
+      data.full_name.toLowerCase() !== websiteRepository.toLowerCase() ||
+      data.permissions?.push !== true
+    ) {
+      return {
+        websiteToken: "",
+        websiteTokenError: "ADMIN_GITHUB_TOKEN needs Contents: Read and write access to MoonDevStudio/Websitemoonlauncher."
+      };
+    }
+    return { websiteToken: token, websiteTokenError: "" };
+  } catch {
+    return {
+      websiteToken: "",
+      websiteTokenError: "Could not verify ADMIN_GITHUB_TOKEN with GitHub. Try signing in again."
+    };
+  }
+}
 
 function encodeBase64Url(value) {
   return Buffer.from(value).toString("base64url");
@@ -26,6 +77,7 @@ module.exports = async function handler(req, res) {
   const {
     ADMIN_PASSWORD,
     GITHUB_TOKEN,
+    ADMIN_GITHUB_TOKEN,
     WEBSITE_GITHUB_TOKEN,
     GITHUB_APP_ID,
     GITHUB_INSTALLATION_ID,
@@ -41,6 +93,7 @@ module.exports = async function handler(req, res) {
   if (provided.length !== expected.length || !crypto.timingSafeEqual(provided, expected)) {
     return res.status(401).json({ error: "The admin password is incorrect." });
   }
+  const websiteAccess = await getWebsiteTokenAccess(ADMIN_GITHUB_TOKEN || WEBSITE_GITHUB_TOKEN);
 
   if (GITHUB_TOKEN) {
     try {
@@ -58,7 +111,7 @@ module.exports = async function handler(req, res) {
 
       return res.status(200).json({
         token: GITHUB_TOKEN,
-        websiteToken: WEBSITE_GITHUB_TOKEN || "",
+        ...websiteAccess,
         expiresAt: new Date(Date.now() + 60 * 60 * 1000).toISOString()
       });
     } catch {
@@ -89,7 +142,7 @@ module.exports = async function handler(req, res) {
     const { token, expires_at: expiresAt } = await response.json();
     return res.status(200).json({
       token,
-      websiteToken: WEBSITE_GITHUB_TOKEN || "",
+      ...websiteAccess,
       expiresAt
     });
   } catch {

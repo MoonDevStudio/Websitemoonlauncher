@@ -59,7 +59,9 @@ The release listing and download endpoints read `GITHUB_TOKEN` in Vercel; existi
 
 - `GITHUB_TOKEN`: the fine-grained token. Store it only in Vercel, never in the website or Git. Use an expiration date and revoke it if it is no longer needed.
 - `ADMIN_PASSWORD`: a unique, strong panel password (only required for admin uploads).
-- `WEBSITE_GITHUB_TOKEN`: a separate fine-grained token limited to `MoonDevStudio/Websitemoonlauncher`, with **Contents: Read and write** permission. It enables the Admin panel to add and remove streamer profiles and upload their photos. The token is returned only after admin login and kept in browser memory for the session.
+- `ADMIN_GITHUB_TOKEN`: a separate fine-grained token limited to `MoonDevStudio/Websitemoonlauncher`, with **Contents: Read and write** permission. It enables the Admin panel to add and remove streamer profiles and upload their photos. The server verifies repository access and write permission after admin login, then returns the token for that browser session only. `WEBSITE_GITHUB_TOKEN` remains a fallback for existing Vercel setups.
+
+Never commit a GitHub token or keep it in a public asset folder. Add it to the Vercel **Production** environment as `ADMIN_GITHUB_TOKEN`, redeploy, then log out and back into the admin panel. Local secret file `foto-website/moon-key.txt` is ignored by Git and must not be uploaded or committed.
 
 Public release pages receive published release metadata; private release assets are streamed through a Vercel function. Alternatively, the admin dashboard can use a GitHub App installed only on `moonlaunchermc/moonlauncher` with **Contents: Read and write**, and set `ADMIN_PASSWORD`, `GITHUB_APP_ID`, `GITHUB_INSTALLATION_ID`, and `GITHUB_APP_PRIVATE_KEY`.
 

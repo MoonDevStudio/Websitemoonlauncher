@@ -140,6 +140,7 @@
     const websiteRepository = "MoonDevStudio/Websitemoonlauncher";
     let accessToken = "";
     let websiteToken = "";
+    let websiteTokenError = "";
     let releases = [];
     let streamerProfiles = [];
     let selectedFiles = [];
@@ -158,6 +159,7 @@
     function clearSession() {
       accessToken = "";
       websiteToken = "";
+      websiteTokenError = "";
       streamerProfiles = [];
       clearTimeout(tokenExpiry);
       byId("workspace").style.display = "none";
@@ -393,7 +395,7 @@
     }
     async function loadStreamerProfiles() {
       if (!websiteToken) {
-        setStatus(byId("streamer-status"), "Set WEBSITE_GITHUB_TOKEN in Vercel to manage streamer profiles.");
+        setStatus(byId("streamer-status"), websiteTokenError || "Set ADMIN_GITHUB_TOKEN in Vercel with Contents: Read and write access to MoonDevStudio/Websitemoonlauncher.");
         byId("streamer-list").replaceChildren();
         return;
       }
@@ -414,7 +416,7 @@
       const tiktok = parseTikTokUsername(byId("streamer-tiktok").value);
       const description = byId("streamer-description").value.trim();
       const photo = byId("streamer-photo").files[0];
-      if (!websiteToken) return setStatus(byId("streamer-status"), "Set WEBSITE_GITHUB_TOKEN in Vercel to manage streamer profiles.");
+      if (!websiteToken) return setStatus(byId("streamer-status"), websiteTokenError || "Set ADMIN_GITHUB_TOKEN in Vercel with Contents: Read and write access to MoonDevStudio/Websitemoonlauncher.");
       if (!tiktok) {
         return setStatus(byId("streamer-status"), "Enter a TikTok username or a profile URL such as https://www.tiktok.com/@username.");
       }
@@ -521,12 +523,17 @@
         if (!response.ok) throw new Error(data.error || "Sign-in failed.");
         accessToken = data.token;
         websiteToken = data.websiteToken || "";
+        websiteTokenError = data.websiteTokenError || "";
         const expiresIn = Math.max(1000, new Date(data.expiresAt).getTime() - Date.now());
         tokenExpiry = setTimeout(clearSession, expiresIn);
         byId("login-view").style.display = "none";
         byId("workspace").style.display = "block";
         byId("logout").style.display = "inline-block";
-        await loadReleases();
+        try {
+          await loadReleases();
+        } catch (error) {
+          setStatus(byId("release-status"), error.message || "Unable to load releases.");
+        }
         await loadStreamerProfiles();
       } catch (error) {
         clearSession();
