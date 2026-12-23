@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { existsSync, readFileSync } = require("node:fs");
+const { existsSync, readFileSync, readdirSync } = require("node:fs");
 
 const pagePath = "strimer-top-moonlauncher.html";
 const html = readFileSync(pagePath, "utf8");
@@ -54,4 +54,11 @@ test("streamer data powers the public page and admin panel", () => {
   assert.match(admin, /websiteToken\s*=\s*data\.websiteToken/);
   assert.match(admin, /writeStreamerProfiles/);
   assert.match(readFileSync("api/admin/session.js", "utf8"), /websiteToken: WEBSITE_GITHUB_TOKEN \|\| ""/);
+});
+
+test("public navigation places the streamer page beside Download", () => {
+  const publicPages = readdirSync(".").filter(file => file.endsWith(".html"));
+  const adjacentLinks = /<a href="\/download"(?: aria-current="page")?>(?:Download|Unduh)<\/a>\s*<a href="\/strimer-top-moonlauncher"(?: aria-current="page")?>Top streamers<\/a>/;
+
+  publicPages.forEach(file => assert.match(readFileSync(file, "utf8"), adjacentLinks, file));
 });
