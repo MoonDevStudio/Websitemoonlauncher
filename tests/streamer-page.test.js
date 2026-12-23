@@ -20,13 +20,17 @@ test("streamer page route rewrites and is included in sitemap", () => {
 test("streamer profiles use the supplied photos and TikTok accounts", () => {
   assert.ok(existsSync("foto-website/strimer-moonlauncher-utama.jpg"));
   assert.ok(existsSync("foto-website/strimer-kedua-moonlauncher.jpg"));
+  assert.ok(existsSync("foto-website/strimer-ketiga-moonlauncher.jpg"));
   assert.match(html, /src="\/foto-website\/strimer-moonlauncher-utama\.jpg"/);
   assert.match(html, /src="\/foto-website\/strimer-kedua-moonlauncher\.jpg"/);
-  assert.equal((html.match(/class="streamer-photo-frame"/g) || []).length, 2);
+  assert.match(html, /src="\/foto-website\/strimer-ketiga-moonlauncher\.jpg"/);
+  assert.equal((html.match(/class="streamer-photo-frame"/g) || []).length, 3);
   assert.match(html, /href="https:\/\/www\.tiktok\.com\/@izameiru"/);
   assert.match(html, /href="https:\/\/www\.tiktok\.com\/@masyogbae"/);
+  assert.match(html, /href="https:\/\/www\.tiktok\.com\/@stylnzzmc"/);
   assert.match(html, /Streamer utama/);
   assert.match(html, /Streamer kedua/);
+  assert.match(html, /Streamer ketiga/);
   assert.match(html, /Nama akun/);
   assert.match(html, /jumlah pengikut dari API resmi TikTok jika akun sudah terhubung/);
   assert.match(html, /data-follower-count/);
@@ -46,10 +50,16 @@ test("TikTok usernames accept handles and profile URLs, but reject unrelated lin
 });
 
 test("streamer data powers the public page and admin panel", () => {
-  assert.equal(profiles.length, 2);
+  assert.equal(profiles.length, 3);
   profiles.forEach(profile => assert.ok(existsSync(profile.image.slice(1))));
   assert.ok(profiles.some(profile => profile.tiktok === "izameiru"));
   assert.ok(profiles.some(profile => profile.tiktok === "masyogbae"));
+  assert.ok(profiles.some(profile =>
+    profile.id === "stylnzzmc" &&
+    profile.position === 3 &&
+    profile.role === "Streamer ketiga" &&
+    profile.tiktok === "stylnzzmc"
+  ));
   assert.equal(streamerRoleForPosition(3), "Streamer ketiga");
   assert.equal(streamerRoleForPosition(4), "Streamer keempat");
   assert.equal(streamerRoleForPosition(11), "Streamer ke-11");
