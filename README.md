@@ -59,10 +59,13 @@ The release listing and download endpoints read `GITHUB_TOKEN` in Vercel; existi
 
 - `GITHUB_TOKEN`: the fine-grained token. Store it only in Vercel, never in the website or Git. Use an expiration date and revoke it if it is no longer needed.
 - `ADMIN_PASSWORD`: a unique, strong panel password (only required for admin uploads).
+- `WEBSITE_GITHUB_TOKEN`: a separate fine-grained token limited to `MoonDevStudio/Websitemoonlauncher`, with **Contents: Read and write** permission. It enables the Admin panel to add and remove streamer profiles and upload their photos. The token is returned only after admin login and kept in browser memory for the session.
 
 Public release pages receive published release metadata; private release assets are streamed through a Vercel function. Alternatively, the admin dashboard can use a GitHub App installed only on `moonlaunchermc/moonlauncher` with **Contents: Read and write**, and set `ADMIN_PASSWORD`, `GITHUB_APP_ID`, `GITHUB_INSTALLATION_ID`, and `GITHUB_APP_PRIVATE_KEY`.
 
 The browser uploads files directly to a selected GitHub Release draft, avoiding serverless request-size limits. Publish the release from the admin panel to make assets public. GitHub's maximum release asset size is 2 GB per file.
+
+Streamer profile data is stored in `data/streamers.json`; uploaded images go to `foto-website/`. Admin changes commit to the website repository's `main` branch and appear publicly after the Vercel deployment finishes. Streamer photo cleanup after profile removal is manual.
 
 ## Configure VirusTotal scans and email reports
 

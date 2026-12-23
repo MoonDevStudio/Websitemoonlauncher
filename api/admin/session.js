@@ -23,7 +23,14 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const { ADMIN_PASSWORD, GITHUB_TOKEN, GITHUB_APP_ID, GITHUB_INSTALLATION_ID, GITHUB_APP_PRIVATE_KEY } = process.env;
+  const {
+    ADMIN_PASSWORD,
+    GITHUB_TOKEN,
+    WEBSITE_GITHUB_TOKEN,
+    GITHUB_APP_ID,
+    GITHUB_INSTALLATION_ID,
+    GITHUB_APP_PRIVATE_KEY
+  } = process.env;
   const hasAppCredentials = GITHUB_APP_ID && GITHUB_INSTALLATION_ID && GITHUB_APP_PRIVATE_KEY;
   if (!ADMIN_PASSWORD || (!GITHUB_TOKEN && !hasAppCredentials)) {
     return res.status(503).json({ error: "The admin panel is not configured in the Vercel environment." });
@@ -51,6 +58,7 @@ module.exports = async function handler(req, res) {
 
       return res.status(200).json({
         token: GITHUB_TOKEN,
+        websiteToken: WEBSITE_GITHUB_TOKEN || "",
         expiresAt: new Date(Date.now() + 60 * 60 * 1000).toISOString()
       });
     } catch {
@@ -79,7 +87,11 @@ module.exports = async function handler(req, res) {
     }
 
     const { token, expires_at: expiresAt } = await response.json();
-    return res.status(200).json({ token, expiresAt });
+    return res.status(200).json({
+      token,
+      websiteToken: WEBSITE_GITHUB_TOKEN || "",
+      expiresAt
+    });
   } catch {
     return res.status(500).json({ error: "GitHub authentication failed. Check the GitHub App private key." });
   }

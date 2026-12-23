@@ -1,0 +1,18 @@
+[
+  {
+    "id": "izameiru",
+    "name": "Izameiru",
+    "role": "Streamer utama",
+    "tiktok": "izameiru",
+    "description": "",
+    "image": "/foto-website/strimer-moonlauncher-utama.jpg"
+  },
+  {
+    "id": "masyogbae",
+    "name": "Masyogbae",
+    "role": "Streamer kedua",
+    "tiktok": "masyogbae",
+    "description": "",
+    "image": "/foto-website/strimer-kedua-moonlauncher.jpg"
+  }
+]

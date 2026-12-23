@@ -5,6 +5,7 @@ const { existsSync, readFileSync } = require("node:fs");
 const pagePath = "strimer-top-moonlauncher.html";
 const html = readFileSync(pagePath, "utf8");
 const config = JSON.parse(readFileSync("vercel.json", "utf8"));
+const profiles = JSON.parse(readFileSync("data/streamers.json", "utf8"));
 
 test("streamer page route rewrites and is included in sitemap", () => {
   assert.ok(config.rewrites.some(route =>
@@ -29,4 +30,20 @@ test("streamer profiles use the supplied photos and TikTok accounts", () => {
   const css = readFileSync("assets/site.css", "utf8");
   assert.match(css, /\.streamer-photo-frame\s*\{[^}]*aspect-ratio:\s*4\s*\/\s*5/s);
   assert.match(css, /\.streamer-photo-frame img\s*\{[^}]*object-fit:\s*contain/s);
+});
+
+test("streamer data powers the public page and admin panel", () => {
+  assert.equal(profiles.length, 2);
+  profiles.forEach(profile => assert.ok(existsSync(profile.image.slice(1))));
+  assert.ok(profiles.some(profile => profile.tiktok === "izameiru"));
+  assert.ok(profiles.some(profile => profile.tiktok === "masyogbae"));
+  assert.match(html, /data-streamers/);
+  assert.match(readFileSync("assets/site.js", "utf8"), /fetch\("\/data\/streamers\.json"/);
+
+  const admin = readFileSync("admin/index.html", "utf8");
+  assert.match(admin, /id="streamer-form"/);
+  assert.match(admin, /id="streamer-photo"/);
+  assert.match(admin, /websiteToken\s*=\s*data\.websiteToken/);
+  assert.match(admin, /writeStreamerProfiles/);
+  assert.match(readFileSync("api/admin/session.js", "utf8"), /websiteToken: WEBSITE_GITHUB_TOKEN \|\| ""/);
 });

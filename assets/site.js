@@ -86,6 +86,85 @@
     element.textContent = new Date().getFullYear();
   });
 
+  const streamerRoot = document.querySelector("[data-streamers]");
+  if (streamerRoot) {
+    fetch("/data/streamers.json", { cache: "no-store" })
+      .then(response => {
+        if (!response.ok) throw new Error(`Streamer profiles unavailable (${response.status}).`);
+        return response.json();
+      })
+      .then(profiles => {
+        if (!Array.isArray(profiles)) throw new Error("Invalid streamer profile data.");
+        const cards = profiles.map(profile => {
+          if (
+            !profile ||
+            typeof profile.name !== "string" ||
+            typeof profile.role !== "string" ||
+            typeof profile.tiktok !== "string" ||
+            !/^[A-Za-z0-9._]{1,24}$/.test(profile.tiktok) ||
+            typeof profile.image !== "string" ||
+            !/^\/foto-website\/[A-Za-z0-9._-]+\.(?:jpe?g|png|webp)$/i.test(profile.image)
+          ) throw new Error("A streamer profile contains invalid data.");
+
+          const article = document.createElement("article");
+          article.className = "streamer-card";
+          const imageWrap = document.createElement("div");
+          imageWrap.className = "streamer-image";
+          const frame = document.createElement("div");
+          frame.className = "streamer-photo-frame";
+          const image = document.createElement("img");
+          image.src = profile.image;
+          image.alt = `Foto profil ${profile.name}`;
+          image.loading = "lazy";
+          frame.append(image);
+          imageWrap.append(frame);
+
+          const info = document.createElement("div");
+          info.className = "streamer-info";
+          const eyebrow = document.createElement("span");
+          eyebrow.className = "eyebrow";
+          eyebrow.textContent = profile.role;
+          const name = document.createElement("h2");
+          name.textContent = profile.name;
+          const description = document.createElement("p");
+          description.textContent = profile.description ||
+            `${profile.name} terdaftar sebagai ${profile.role.toLocaleLowerCase()} Moon Launcher.`;
+
+          const details = document.createElement("dl");
+          details.className = "streamer-details";
+          [["Peran di halaman", profile.role], ["Platform sosial", "TikTok"], ["Nama akun", `@${profile.tiktok}`]]
+            .forEach(([labelText, valueText]) => {
+              const row = document.createElement("div");
+              const label = document.createElement("dt");
+              label.textContent = labelText;
+              const value = document.createElement("dd");
+              value.textContent = valueText;
+              row.append(label, value);
+              details.append(row);
+            });
+
+          const link = document.createElement("a");
+          link.className = "button button-secondary";
+          link.href = `https://www.tiktok.com/@${encodeURIComponent(profile.tiktok)}`;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.setAttribute("aria-label", `Kunjungi TikTok ${profile.name}, buka di tab baru`);
+          link.append(document.createTextNode("Buka TikTok "));
+          const handle = document.createElement("span");
+          handle.setAttribute("aria-hidden", "true");
+          handle.textContent = `@${profile.tiktok} ↗`;
+          link.append(handle);
+          info.append(eyebrow, name, description, details, link);
+          article.append(imageWrap, info);
+          return article;
+        });
+        streamerRoot.replaceChildren(...cards);
+      })
+      .catch(error => {
+        console.error("Could not load streamer profiles:", error);
+      });
+  }
+
   const search = document.querySelector("[data-doc-search]");
   if (search) {
     const sections = [...document.querySelectorAll(".doc-section")];
