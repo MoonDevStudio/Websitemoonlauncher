@@ -19,10 +19,14 @@ test("streamer profiles use the supplied photos and TikTok accounts", () => {
   assert.ok(existsSync("foto-website/strimer-kedua-moonlauncher.jpg"));
   assert.match(html, /src="\/foto-website\/strimer-moonlauncher-utama\.jpg"/);
   assert.match(html, /src="\/foto-website\/strimer-kedua-moonlauncher\.jpg"/);
+  assert.equal((html.match(/class="streamer-photo-frame"/g) || []).length, 2);
   assert.match(html, /href="https:\/\/www\.tiktok\.com\/@izameiru"/);
   assert.match(html, /href="https:\/\/www\.tiktok\.com\/@masyogbae"/);
   assert.match(html, /Streamer utama/);
   assert.match(html, /Streamer kedua/);
   assert.match(html, /Nama akun/);
   assert.match(html, /jadwal siaran, jenis konten, dan jumlah pengikut tidak dicantumkan karena belum ada informasi terverifikasi/);
+  const css = readFileSync("assets/site.css", "utf8");
+  assert.match(css, /\.streamer-photo-frame\s*\{[^}]*aspect-ratio:\s*4\s*\/\s*5/s);
+  assert.match(css, /\.streamer-photo-frame img\s*\{[^}]*object-fit:\s*contain/s);
 });
