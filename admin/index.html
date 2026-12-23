@@ -249,7 +249,15 @@
         }
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.message || `Website GitHub API ${response.status}`);
+      if (!response.ok) {
+        const messages = {
+          401: "WEBSITE_GITHUB_TOKEN is invalid or expired. Update it in Vercel, redeploy, and log in again.",
+          403: "WEBSITE_GITHUB_TOKEN needs Contents: Read and write access to MoonDevStudio/Websitemoonlauncher.",
+          404: "The token cannot access the website repository or its main branch.",
+          409: "The main branch changed during this save. Refresh the streamer list and try again."
+        };
+        throw new Error(messages[response.status] || data.message || `Website GitHub API ${response.status}`);
+      }
       return data;
     }
     function encodeBase64(value) {
@@ -304,6 +312,26 @@
         })
       });
       return result.content.sha;
+    }
+    async function waitForPublishedStreamerProfile(profileId, shouldExist) {
+      const deadline = Date.now() + 45_000;
+      while (Date.now() < deadline) {
+        try {
+          const response = await fetch(`/data/streamers.json?publish-check=${Date.now()}`, {
+            cache: "no-store",
+            signal: AbortSignal.timeout(5000)
+          });
+          if (response.ok) {
+            const profiles = await response.json();
+            if (!Array.isArray(profiles)) throw new Error("The public streamer data is invalid.");
+            if (profiles.some(profile => profile.id === profileId) === shouldExist) return true;
+          }
+        } catch (error) {
+          console.warn("Waiting for the public streamer deployment:", error.message);
+        }
+        await new Promise(resolve => setTimeout(resolve, 2000));
+      }
+      return false;
     }
     async function uploadStreamerPhoto(file, profileId) {
       const extension = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[file.type];
@@ -374,7 +402,7 @@
         const { profiles } = await readStreamerProfiles();
         streamerProfiles = profiles;
         renderStreamerProfiles();
-        setStatus(byId("streamer-status"), "Streamer profiles synced.", true);
+        setStatus(byId("streamer-status"), "Connected to website main; streamer profiles synced.", true);
       } catch (error) {
         setStatus(byId("streamer-status"), error.message);
       }
@@ -397,6 +425,7 @@
 
       button.disabled = true;
       let photoUploaded = false;
+      let profileSaved = false;
       try {
         const profileId = crypto.randomUUID();
         setStatus(byId("streamer-status"), "Uploading the streamer photo to the website repository…");
@@ -408,12 +437,21 @@
         const updatedProfiles = [...profiles, { id: profileId, name, position, role, tiktok, description, image }];
         setStatus(byId("streamer-status"), "Saving the public streamer profile…");
         await writeStreamerProfiles(updatedProfiles, sha, `Add streamer profile: ${name}`);
+        profileSaved = true;
         streamerProfiles = updatedProfiles;
         renderStreamerProfiles();
         byId("streamer-form").reset();
-        setStatus(byId("streamer-status"), "Streamer profile saved. It will appear on the public page after the Vercel deployment completes.", true);
+        setStatus(byId("streamer-status"), "Saved to main. Verifying the Vercel deployment…");
+        const published = await waitForPublishedStreamerProfile(profileId, true);
+        setStatus(byId("streamer-status"), published
+          ? "Profile saved to main and verified on the public streamer page."
+          : "Profile is saved to main, but Vercel has not published it yet. Check the Vercel deployment before retrying.", published);
       } catch (error) {
-        const extra = photoUploaded ? " The photo uploaded, but the profile may not have been saved; check the list before retrying." : "";
+        const extra = profileSaved
+          ? " The profile was saved to main; check the Vercel deployment before retrying."
+          : photoUploaded
+            ? " The photo uploaded, but the profile may not have been saved; check the list before retrying."
+            : "";
         setStatus(byId("streamer-status"), `${error.message}${extra}`);
       } finally {
         button.disabled = false;
@@ -429,7 +467,11 @@
         await writeStreamerProfiles(updatedProfiles, sha, `Remove streamer profile: ${profile.name}`);
         streamerProfiles = updatedProfiles;
         renderStreamerProfiles();
-        setStatus(byId("streamer-status"), `${profile.name} removed. Its photo file remains in the repository.`, true);
+        setStatus(byId("streamer-status"), "Removal saved to main. Verifying the Vercel deployment…");
+        const published = await waitForPublishedStreamerProfile(profileId, false);
+        setStatus(byId("streamer-status"), published
+          ? `${profile.name} removed from the public page. Its photo file remains in the repository.`
+          : `${profile.name} was removed from main, but Vercel has not published the change yet. Check the deployment before retrying.`, published);
       } catch (error) {
         setStatus(byId("streamer-status"), error.message);
       }

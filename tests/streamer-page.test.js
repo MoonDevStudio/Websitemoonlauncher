@@ -78,6 +78,10 @@ test("streamer data powers the public page and admin panel", () => {
   assert.match(admin, /src="\/assets\/tiktok-username\.js"/);
   assert.match(admin, /websiteToken\s*=\s*data\.websiteToken/);
   assert.match(admin, /writeStreamerProfiles/);
+  assert.match(admin, /WEBSITE_GITHUB_TOKEN needs Contents: Read and write access/);
+  assert.match(admin, /Connected to website main; streamer profiles synced/);
+  assert.match(admin, /waitForPublishedStreamerProfile/);
+  assert.match(admin, /Profile saved to main and verified on the public streamer page/);
   assert.match(readFileSync("api/admin/session.js", "utf8"), /websiteToken: WEBSITE_GITHUB_TOKEN \|\| ""/);
 });
 
