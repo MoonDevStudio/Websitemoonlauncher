@@ -23,4 +23,6 @@ test("streamer profiles use the supplied photos and TikTok accounts", () => {
   assert.match(html, /href="https:\/\/www\.tiktok\.com\/@masyogbae"/);
   assert.match(html, /Streamer utama/);
   assert.match(html, /Streamer kedua/);
+  assert.match(html, /Nama akun/);
+  assert.match(html, /jadwal siaran, jenis konten, dan jumlah pengikut tidak dicantumkan karena belum ada informasi terverifikasi/);
 });
