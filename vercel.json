@@ -7,6 +7,7 @@
     { "source": "/changelog.html", "destination": "/changelog", "permanent": true },
     { "source": "/faq.html", "destination": "/faq", "permanent": true },
     { "source": "/about.html", "destination": "/about", "permanent": true },
+    { "source": "/strimer-top-moonlauncher.html", "destination": "/strimer-top-moonlauncher", "permanent": true },
     { "source": "/brand.html", "destination": "/brand", "permanent": true },
     { "source": "/admin/index.html", "destination": "/admin", "permanent": true }
   ],
@@ -21,6 +22,7 @@
     { "source": "/changelog", "destination": "/changelog.html" },
     { "source": "/faq", "destination": "/faq.html" },
     { "source": "/about", "destination": "/about.html" },
+    { "source": "/strimer-top-moonlauncher", "destination": "/strimer-top-moonlauncher.html" },
     { "source": "/robots.txt", "destination": "/api/robots" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" }
   ]

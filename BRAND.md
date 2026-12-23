@@ -145,6 +145,7 @@ Do not invent download counts, ratings, version support, security guarantees, or
 | Home-page content and art caption | `index.html` |
 | Platform downloads | `download.html` |
 | Build-specific capabilities | `features.html` |
+| Community streamers | `strimer-top-moonlauncher.html` |
 | Protected release control room | `admin/index.html` |
 | Shared visual standard | `BRAND.md` |
 

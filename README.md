@@ -13,6 +13,7 @@ Windows, Linux, and Android builds are available from the website. Android is a 
 - `/changelog` — published release history
 - `/faq` — accessible native FAQ disclosures
 - `/about` — project background and independent-project disclaimer
+- `/strimer-top-moonlauncher` — Moon Launcher streamers and their TikTok profiles
 - `/brand` — live design system; `/brand.md` serves the full brand standard
 - `/admin/` — protected release upload dashboard
 

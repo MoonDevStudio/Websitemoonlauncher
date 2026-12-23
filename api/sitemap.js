@@ -1,4 +1,4 @@
-const pages = ["/", "/features", "/download", "/documentation", "/changelog", "/faq", "/about", "/brand"];
+const pages = ["/", "/features", "/download", "/documentation", "/changelog", "/faq", "/about", "/strimer-top-moonlauncher", "/brand"];
 
 module.exports = function handler(req, res) {
   const host = "moonlauncher.devs.surf";
