@@ -121,7 +121,7 @@
             <form class="streamer-form" id="streamer-form">
               <div><label class="field-label" for="streamer-name">Display name</label><input class="field" id="streamer-name" maxlength="60" required placeholder="Streamer name"></div>
               <div><label class="field-label" for="streamer-role">Role (automatic)</label><input class="field" id="streamer-role" value="Assigned automatically" disabled></div>
-              <div><label class="field-label" for="streamer-tiktok">TikTok username</label><input class="field" id="streamer-tiktok" maxlength="24" pattern="[A-Za-z0-9._]{1,24}" required placeholder="username (without @)"></div>
+              <div><label class="field-label" for="streamer-tiktok">TikTok username or profile URL</label><input class="field" id="streamer-tiktok" required autocomplete="off" placeholder="@username or https://www.tiktok.com/@username"></div>
               <div><label class="field-label" for="streamer-photo">Profile photo</label><input class="field" id="streamer-photo" type="file" accept="image/jpeg,image/png,image/webp" required></div>
               <div class="wide"><label class="field-label" for="streamer-description">Description (optional)</label><textarea class="field" id="streamer-description" maxlength="300" placeholder="Leave blank to generate a factual description automatically."></textarea><p class="footer-note">If left blank, the website builds a detailed description from the role, photo, and TikTok username. It will not invent a bio, stream schedule, content type, or statistics.</p></div>
               <div class="wide"><button class="primary" id="save-streamer" type="submit">Add streamer profile</button><p class="footer-note">Role and position are assigned automatically. Photos must be JPG, PNG, or WebP and no larger than 5 MiB. Changes are committed to the website repository and appear after Vercel redeploys.</p></div>
@@ -134,6 +134,7 @@
     </main>
   </div>
   <script src="/assets/streamer-roles.js"></script>
+  <script src="/assets/tiktok-username.js"></script>
   <script>
     const repository = "moonlaunchermc/moonlauncher";
     const websiteRepository = "MoonDevStudio/Websitemoonlauncher";
@@ -382,12 +383,12 @@
       event.preventDefault();
       const button = byId("save-streamer");
       const name = byId("streamer-name").value.trim();
-      const tiktok = byId("streamer-tiktok").value.trim().replace(/^@/, "");
+      const tiktok = parseTikTokUsername(byId("streamer-tiktok").value);
       const description = byId("streamer-description").value.trim();
       const photo = byId("streamer-photo").files[0];
       if (!websiteToken) return setStatus(byId("streamer-status"), "Set WEBSITE_GITHUB_TOKEN in Vercel to manage streamer profiles.");
-      if (!/^[A-Za-z0-9._]{1,24}$/.test(tiktok)) {
-        return setStatus(byId("streamer-status"), "Enter a valid TikTok username without the @ symbol.");
+      if (!tiktok) {
+        return setStatus(byId("streamer-status"), "Enter a TikTok username or a profile URL such as https://www.tiktok.com/@username.");
       }
       if (streamerProfiles.some(profile => profile.tiktok.toLowerCase() === tiktok.toLowerCase())) {
         return setStatus(byId("streamer-status"), "That TikTok username is already in the streamer list.");

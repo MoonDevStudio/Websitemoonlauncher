@@ -7,6 +7,7 @@ const html = readFileSync(pagePath, "utf8");
 const config = JSON.parse(readFileSync("vercel.json", "utf8"));
 const profiles = JSON.parse(readFileSync("data/streamers.json", "utf8"));
 const streamerRoleForPosition = require("../assets/streamer-roles");
+const parseTikTokUsername = require("../assets/tiktok-username");
 
 test("streamer page route rewrites and is included in sitemap", () => {
   assert.ok(config.rewrites.some(route =>
@@ -34,6 +35,16 @@ test("streamer profiles use the supplied photos and TikTok accounts", () => {
   assert.match(css, /\.streamer-photo-frame img\s*\{[^}]*object-fit:\s*contain/s);
 });
 
+test("TikTok usernames accept handles and profile URLs, but reject unrelated links", () => {
+  assert.equal(parseTikTokUsername("izameiru"), "izameiru");
+  assert.equal(parseTikTokUsername("@masyogbae"), "masyogbae");
+  assert.equal(parseTikTokUsername("https://www.tiktok.com/@izameiru"), "izameiru");
+  assert.equal(parseTikTokUsername("https://tiktok.com/@masyogbae/?lang=id"), "masyogbae");
+  assert.equal(parseTikTokUsername("https://example.com/@izameiru"), null);
+  assert.equal(parseTikTokUsername("https://www.tiktok.com/@"), null);
+  assert.equal(parseTikTokUsername("https://www.tiktok.com/@name/video/123"), null);
+});
+
 test("streamer data powers the public page and admin panel", () => {
   assert.equal(profiles.length, 2);
   profiles.forEach(profile => assert.ok(existsSync(profile.image.slice(1))));
@@ -53,6 +64,8 @@ test("streamer data powers the public page and admin panel", () => {
   assert.match(admin, /id="streamer-form"/);
   assert.match(admin, /id="streamer-role" value="Assigned automatically" disabled/);
   assert.match(admin, /id="streamer-photo"/);
+  assert.match(admin, /TikTok username or profile URL/);
+  assert.match(admin, /src="\/assets\/tiktok-username\.js"/);
   assert.match(admin, /websiteToken\s*=\s*data\.websiteToken/);
   assert.match(admin, /writeStreamerProfiles/);
   assert.match(readFileSync("api/admin/session.js", "utf8"), /websiteToken: WEBSITE_GITHUB_TOKEN \|\| ""/);
