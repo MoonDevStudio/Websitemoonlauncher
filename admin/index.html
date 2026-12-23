@@ -120,11 +120,11 @@
             <div class="section-head"><div><h2>Streamer profiles</h2><p>Add or remove profiles shown on the public streamer page.</p></div><span class="section-index">03 / COMMUNITY</span></div>
             <form class="streamer-form" id="streamer-form">
               <div><label class="field-label" for="streamer-name">Display name</label><input class="field" id="streamer-name" maxlength="60" required placeholder="Streamer name"></div>
-              <div><label class="field-label" for="streamer-role">Role</label><input class="field" id="streamer-role" maxlength="60" required placeholder="Streamer / Creator"></div>
+              <div><label class="field-label" for="streamer-role">Role (automatic)</label><input class="field" id="streamer-role" value="Assigned automatically" disabled></div>
               <div><label class="field-label" for="streamer-tiktok">TikTok username</label><input class="field" id="streamer-tiktok" maxlength="24" pattern="[A-Za-z0-9._]{1,24}" required placeholder="username (without @)"></div>
               <div><label class="field-label" for="streamer-photo">Profile photo</label><input class="field" id="streamer-photo" type="file" accept="image/jpeg,image/png,image/webp" required></div>
               <div class="wide"><label class="field-label" for="streamer-description">Description (optional)</label><textarea class="field" id="streamer-description" maxlength="300" placeholder="Leave blank to generate a factual description automatically."></textarea><p class="footer-note">If left blank, the website builds a detailed description from the role, photo, and TikTok username. It will not invent a bio, stream schedule, content type, or statistics.</p></div>
-              <div class="wide"><button class="primary" id="save-streamer" type="submit">Add streamer profile</button><p class="footer-note">Photos must be JPG, PNG, or WebP and no larger than 5 MiB. Changes are committed to the website repository and appear after Vercel redeploys.</p></div>
+              <div class="wide"><button class="primary" id="save-streamer" type="submit">Add streamer profile</button><p class="footer-note">Role and position are assigned automatically. Photos must be JPG, PNG, or WebP and no larger than 5 MiB. Changes are committed to the website repository and appear after Vercel redeploys.</p></div>
             </form>
             <div class="activity streamer-config-note" id="streamer-status" aria-live="polite"></div>
             <div class="streamer-list" id="streamer-list" aria-live="polite"></div>
@@ -133,6 +133,7 @@
       </section>
     </main>
   </div>
+  <script src="/assets/streamer-roles.js"></script>
   <script>
     const repository = "moonlaunchermc/moonlauncher";
     const websiteRepository = "MoonDevStudio/Websitemoonlauncher";
@@ -266,18 +267,27 @@
     async function readStreamerProfiles() {
       const file = await websiteGithubRequest("/contents/data/streamers.json?ref=main");
       const profiles = JSON.parse(decodeBase64(file.content));
-      const validProfiles = Array.isArray(profiles) && profiles.every(profile =>
-        profile &&
-        typeof profile.id === "string" &&
-        /^[A-Za-z0-9_-]{1,64}$/.test(profile.id) &&
-        typeof profile.name === "string" &&
-        typeof profile.role === "string" &&
-        typeof profile.tiktok === "string" &&
-        /^[A-Za-z0-9._]{1,24}$/.test(profile.tiktok) &&
-        typeof profile.description === "string" &&
-        typeof profile.image === "string" &&
-        /^\/foto-website\/[A-Za-z0-9._-]+\.(?:jpe?g|png|webp)$/i.test(profile.image)
-      );
+      const positions = new Set();
+      const validProfiles = Array.isArray(profiles) && profiles.every(profile => {
+        if (
+          !profile ||
+          typeof profile.id !== "string" ||
+          !/^[A-Za-z0-9_-]{1,64}$/.test(profile.id) ||
+          !Number.isInteger(profile.position) ||
+          profile.position < 1 ||
+          positions.has(profile.position) ||
+          typeof profile.name !== "string" ||
+          typeof profile.role !== "string" ||
+          typeof profile.tiktok !== "string" ||
+          !/^[A-Za-z0-9._]{1,24}$/.test(profile.tiktok) ||
+          typeof profile.description !== "string" ||
+          typeof profile.image !== "string" ||
+          !/^\/foto-website\/[A-Za-z0-9._-]+\.(?:jpe?g|png|webp)$/i.test(profile.image) ||
+          profile.role !== streamerRoleForPosition(profile.position)
+        ) return false;
+        positions.add(profile.position);
+        return true;
+      });
       if (!validProfiles) throw new Error("The streamer profile file contains invalid data.");
       return { profiles, sha: file.sha };
     }
@@ -372,7 +382,6 @@
       event.preventDefault();
       const button = byId("save-streamer");
       const name = byId("streamer-name").value.trim();
-      const role = byId("streamer-role").value.trim();
       const tiktok = byId("streamer-tiktok").value.trim().replace(/^@/, "");
       const description = byId("streamer-description").value.trim();
       const photo = byId("streamer-photo").files[0];
@@ -393,7 +402,9 @@
         const image = await uploadStreamerPhoto(photo, profileId);
         photoUploaded = true;
         const { profiles, sha } = await readStreamerProfiles();
-        const updatedProfiles = [...profiles, { id: profileId, name, role, tiktok, description, image }];
+        const position = profiles.reduce((highest, profile) => Math.max(highest, profile.position), 0) + 1;
+        const role = streamerRoleForPosition(position);
+        const updatedProfiles = [...profiles, { id: profileId, name, position, role, tiktok, description, image }];
         setStatus(byId("streamer-status"), "Saving the public streamer profile…");
         await writeStreamerProfiles(updatedProfiles, sha, `Add streamer profile: ${name}`);
         streamerProfiles = updatedProfiles;

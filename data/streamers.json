@@ -2,6 +2,7 @@
   {
     "id": "izameiru",
     "name": "Izameiru",
+    "position": 1,
     "role": "Streamer utama",
     "tiktok": "izameiru",
     "description": "",
@@ -10,6 +11,7 @@
   {
     "id": "masyogbae",
     "name": "Masyogbae",
+    "position": 2,
     "role": "Streamer kedua",
     "tiktok": "masyogbae",
     "description": "",

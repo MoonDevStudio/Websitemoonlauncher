@@ -65,7 +65,7 @@ Public release pages receive published release metadata; private release assets 
 
 The browser uploads files directly to a selected GitHub Release draft, avoiding serverless request-size limits. Publish the release from the admin panel to make assets public. GitHub's maximum release asset size is 2 GB per file.
 
-Streamer profile data is stored in `data/streamers.json`; uploaded images go to `foto-website/`. Admin changes commit to the website repository's `main` branch and appear publicly after the Vercel deployment finishes. If an admin leaves the description blank, the public page generates one from the supplied name, role, photo, and TikTok username; it does not invent biography, stream schedule, content type, or audience statistics. Streamer photo cleanup after profile removal is manual.
+Streamer profile data is stored in `data/streamers.json`; uploaded images go to `foto-website/`. Admin changes commit to the website repository's `main` branch and appear publicly after the Vercel deployment finishes. The panel automatically assigns the next streamer position and role; removing a profile does not renumber existing profiles. If an admin leaves the description blank, the public page generates one from the supplied name, role, photo, and TikTok username; it does not invent biography, stream schedule, content type, or audience statistics. Streamer photo cleanup after profile removal is manual.
 
 ## Configure VirusTotal scans and email reports
 
