@@ -128,7 +128,7 @@
           name.textContent = profile.name;
           const description = document.createElement("p");
           description.textContent = profile.description ||
-            `${profile.name} terdaftar sebagai ${profile.role.toLocaleLowerCase()} Moon Launcher.`;
+            `${profile.name} terdaftar sebagai ${profile.role.toLocaleLowerCase()} pada halaman komunitas Moon Launcher. Profil ini menampilkan foto yang disediakan dan tautan ke akun TikTok @${profile.tiktok}. Buka akun tersebut untuk melihat profil serta konten yang tersedia di TikTok. Situs tidak mengarang bio, jadwal siaran, jenis konten, atau statistik; detail itu hanya dapat ditampilkan jika sudah dikonfirmasi dan dimasukkan oleh admin.`;
 
           const details = document.createElement("dl");
           details.className = "streamer-details";

@@ -38,7 +38,10 @@ test("streamer data powers the public page and admin panel", () => {
   assert.ok(profiles.some(profile => profile.tiktok === "izameiru"));
   assert.ok(profiles.some(profile => profile.tiktok === "masyogbae"));
   assert.match(html, /data-streamers/);
-  assert.match(readFileSync("assets/site.js", "utf8"), /fetch\("\/data\/streamers\.json"/);
+  const siteScript = readFileSync("assets/site.js", "utf8");
+  assert.match(siteScript, /fetch\("\/data\/streamers\.json"/);
+  assert.match(siteScript, /terdaftar sebagai \$\{profile\.role\.toLocaleLowerCase\(\)\}/);
+  assert.match(siteScript, /tidak mengarang bio, jadwal siaran, jenis konten, atau statistik/);
 
   const admin = readFileSync("admin/index.html", "utf8");
   assert.match(admin, /id="streamer-form"/);

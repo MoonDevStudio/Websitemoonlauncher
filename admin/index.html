@@ -123,7 +123,7 @@
               <div><label class="field-label" for="streamer-role">Role</label><input class="field" id="streamer-role" maxlength="60" required placeholder="Streamer / Creator"></div>
               <div><label class="field-label" for="streamer-tiktok">TikTok username</label><input class="field" id="streamer-tiktok" maxlength="24" pattern="[A-Za-z0-9._]{1,24}" required placeholder="username (without @)"></div>
               <div><label class="field-label" for="streamer-photo">Profile photo</label><input class="field" id="streamer-photo" type="file" accept="image/jpeg,image/png,image/webp" required></div>
-              <div class="wide"><label class="field-label" for="streamer-description">Description (optional)</label><textarea class="field" id="streamer-description" maxlength="300" placeholder="Only add details confirmed by the streamer."></textarea></div>
+              <div class="wide"><label class="field-label" for="streamer-description">Description (optional)</label><textarea class="field" id="streamer-description" maxlength="300" placeholder="Leave blank to generate a factual description automatically."></textarea><p class="footer-note">If left blank, the website builds a detailed description from the role, photo, and TikTok username. It will not invent a bio, stream schedule, content type, or statistics.</p></div>
               <div class="wide"><button class="primary" id="save-streamer" type="submit">Add streamer profile</button><p class="footer-note">Photos must be JPG, PNG, or WebP and no larger than 5 MiB. Changes are committed to the website repository and appear after Vercel redeploys.</p></div>
             </form>
             <div class="activity streamer-config-note" id="streamer-status" aria-live="polite"></div>
