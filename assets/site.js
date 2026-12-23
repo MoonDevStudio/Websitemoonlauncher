@@ -98,6 +98,8 @@
         const cards = profiles.map(profile => {
           if (
             !profile ||
+            typeof profile.id !== "string" ||
+            !/^[A-Za-z0-9_-]{1,64}$/.test(profile.id) ||
             typeof profile.name !== "string" ||
             typeof profile.role !== "string" ||
             typeof profile.tiktok !== "string" ||
@@ -108,6 +110,7 @@
 
           const article = document.createElement("article");
           article.className = "streamer-card";
+          article.dataset.streamerId = profile.id;
           const imageWrap = document.createElement("div");
           imageWrap.className = "streamer-image";
           const frame = document.createElement("div");
@@ -142,6 +145,21 @@
               row.append(label, value);
               details.append(row);
             });
+          const followerRow = document.createElement("div");
+          const followerLabel = document.createElement("dt");
+          followerLabel.textContent = "Pengikut TikTok";
+          const followerValue = document.createElement("dd");
+          const followerCount = document.createElement("span");
+          followerCount.dataset.followerCount = "";
+          followerCount.dataset.streamerId = profile.id;
+          followerCount.setAttribute("aria-live", "polite");
+          followerCount.textContent = "Memuat...";
+          const followerUpdated = document.createElement("small");
+          followerUpdated.dataset.followerUpdated = "";
+          followerUpdated.dataset.streamerId = profile.id;
+          followerValue.append(followerCount, followerUpdated);
+          followerRow.append(followerLabel, followerValue);
+          details.append(followerRow);
 
           const link = document.createElement("a");
           link.className = "button button-secondary";
@@ -159,10 +177,70 @@
           return article;
         });
         streamerRoot.replaceChildren(...cards);
+        updateFollowerCounts();
       })
       .catch(error => {
         console.error("Could not load streamer profiles:", error);
       });
+
+    const updateFollowerCounts = async () => {
+      try {
+        const response = await fetch("/api/tiktok/followers", { cache: "no-store" });
+        const result = await response.json();
+        if (!response.ok || !result || !result.profiles) {
+          throw new Error(result?.error || `TikTok follower counts unavailable (${response.status}).`);
+        }
+        document.querySelectorAll("[data-follower-count]").forEach(element => {
+          const profile = result.profiles[element.dataset.streamerId];
+          if (!profile) {
+            element.textContent = "Belum tersedia";
+            return;
+          }
+          if (Number.isSafeInteger(profile.followerCount) && profile.followerCount >= 0) {
+            element.textContent = new Intl.NumberFormat("id-ID").format(profile.followerCount);
+            const updated = [...document.querySelectorAll("[data-follower-updated]")]
+              .find(item => item.dataset.streamerId === element.dataset.streamerId);
+            if (updated) {
+              const date = new Date(profile.updatedAt);
+              updated.textContent = Number.isNaN(date.getTime())
+                ? ""
+                : `Diperbarui ${date.toLocaleString("id-ID")}${profile.status === "stale" ? " · data lama" : ""}`;
+            }
+          } else {
+            const messages = {
+              not_connected: "Belum terhubung",
+              updating: "Sedang diperbarui...",
+              unavailable: "Belum tersedia"
+            };
+            element.textContent = messages[profile.status] || "Belum tersedia";
+          }
+        });
+      } catch (error) {
+        console.error("Could not load TikTok follower counts:", error);
+        document.querySelectorAll("[data-follower-count]").forEach(element => {
+          element.textContent = "Belum tersedia";
+        });
+      }
+    };
+    updateFollowerCounts();
+    window.setInterval(() => {
+      if (!document.hidden) updateFollowerCounts();
+    }, 15 * 60 * 1000);
+
+    const authResult = new URLSearchParams(window.location.search).get("tiktok");
+    const authMessages = {
+      connected: "Akun TikTok berhasil dihubungkan. Jumlah pengikut akan diperbarui berkala.",
+      denied: "Izin TikTok tidak diberikan. Kamu bisa mencoba lagi nanti.",
+      "account-mismatch": "Akun yang dihubungkan tidak cocok dengan profil streamer ini.",
+      error: "Akun TikTok belum berhasil dihubungkan. Silakan coba lagi."
+    };
+    if (authMessages[authResult]) {
+      const notice = document.createElement("p");
+      notice.className = "notice streamer-note";
+      notice.setAttribute("role", "status");
+      notice.textContent = authMessages[authResult];
+      streamerRoot.before(notice);
+    }
   }
 
   const search = document.querySelector("[data-doc-search]");

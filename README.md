@@ -67,6 +67,25 @@ The browser uploads files directly to a selected GitHub Release draft, avoiding 
 
 Streamer profile data is stored in `data/streamers.json`; uploaded images go to `foto-website/`. Admin changes commit to the website repository's `main` branch and appear publicly after the Vercel deployment finishes. The panel automatically assigns the next streamer position and role; removing a profile does not renumber existing profiles. If an admin leaves the description blank, the public page generates one from the supplied name, role, photo, and TikTok username; it does not invent biography, stream schedule, content type, or audience statistics. Streamer photo cleanup after profile removal is manual.
 
+## Configure TikTok follower counts
+
+Follower counts use TikTok's official user-info API. They remain unavailable until a TikTok Developer app is approved for Login Kit, TikTok API/Display API, and the `user.info.stats` scope. Each streamer must then authorize their own account; the callback verifies the TikTok username against the profile before saving anything. Never ask streamers to share their TikTok passwords.
+
+Set these values in the Vercel **Production** environment, then redeploy:
+
+- `TIKTOK_CLIENT_KEY` and `TIKTOK_CLIENT_SECRET`: credentials from the approved TikTok Developer app.
+- `TIKTOK_REDIRECT_URI`: `https://moonlauncher.devs.surf/api/tiktok/callback`. Register this exact HTTPS URI in the TikTok app.
+- `TIKTOK_STATE_SECRET`: a random secret of at least 32 characters for OAuth state signatures.
+- `TIKTOK_TOKEN_ENCRYPTION_KEY`: a separate random secret of at least 32 characters for encrypting TikTok tokens.
+- `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`: the Upstash REST database used to store encrypted authorization tokens and cached public counts.
+
+Generate each secret locally with `openssl rand -hex 32`; add the output only to Vercel, never to Git or chat. Once the app is approved and deployed, send each account owner their matching authorization link:
+
+- Izameiru: `https://moonlauncher.devs.surf/api/tiktok/authorize?account=izameiru`
+- Masyogbae: `https://moonlauncher.devs.surf/api/tiktok/authorize?account=masyogbae`
+
+The page checks for updated counts when it loads and polls while open. TikTok results are cached for one hour to avoid unnecessary API requests, so this is periodic rather than second-by-second live data. If the TikTok app or an account has not been approved/connected, the page shows that the count is unavailable instead of inventing one.
+
 ## Configure VirusTotal scans and email reports
 
 The optional scan service remains unavailable until all required values are set in Vercel and the deployment is redeployed. Add:

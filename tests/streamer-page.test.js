@@ -27,7 +27,8 @@ test("streamer profiles use the supplied photos and TikTok accounts", () => {
   assert.match(html, /Streamer utama/);
   assert.match(html, /Streamer kedua/);
   assert.match(html, /Nama akun/);
-  assert.match(html, /jadwal siaran, jenis konten, dan jumlah pengikut tidak dicantumkan karena belum ada informasi terverifikasi/);
+  assert.match(html, /jumlah pengikut dari API resmi TikTok jika akun sudah terhubung/);
+  assert.match(html, /data-follower-count/);
   const css = readFileSync("assets/site.css", "utf8");
   assert.match(css, /\.streamer-photo-frame\s*\{[^}]*aspect-ratio:\s*4\s*\/\s*5/s);
   assert.match(css, /\.streamer-photo-frame img\s*\{[^}]*object-fit:\s*contain/s);
@@ -45,7 +46,8 @@ test("streamer data powers the public page and admin panel", () => {
   const siteScript = readFileSync("assets/site.js", "utf8");
   assert.match(siteScript, /fetch\("\/data\/streamers\.json"/);
   assert.match(siteScript, /terdaftar sebagai \$\{profile\.role\.toLocaleLowerCase\(\)\}/);
-  assert.match(siteScript, /tidak mengarang bio, jadwal siaran, jenis konten, atau statistik/);
+  assert.match(siteScript, /api\/tiktok\/followers/);
+  assert.match(siteScript, /Pengikut TikTok/);
 
   const admin = readFileSync("admin/index.html", "utf8");
   assert.match(admin, /id="streamer-form"/);

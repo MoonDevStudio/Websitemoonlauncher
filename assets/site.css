@@ -1440,6 +1440,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .streamer-details > div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
 .streamer-details dt { color: var(--muted); }
 .streamer-details dd { margin: 0; color: var(--ink); text-align: right; }
+.streamer-details dd small { display: block; margin-top: 3px; color: var(--subtle); font-size: 10px; line-height: 1.4; }
 .streamer-info .button { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; }
 .streamer-guide { display: grid; grid-template-columns: 1.1fr .9fr; gap: 28px; margin-top: 26px; padding: 28px; border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(145deg, rgba(22, 21, 33, .92), rgba(16, 16, 25, .98)); }
 .streamer-guide h2, .streamer-guide h3 { margin: 0 0 10px; color: var(--ink); }
