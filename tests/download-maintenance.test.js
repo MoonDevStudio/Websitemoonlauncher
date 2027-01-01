@@ -154,6 +154,7 @@ test("download status endpoint returns an uncached status", async () => {
 
 test("download page shows a live countdown", () => {
   const page = readFileSync("download.html", "utf8");
+  assert.match(page, /<strong>Moon Launcher new update<\/strong>/);
   assert.match(page, /data-download-countdown role="timer"/);
   assert.match(page, /All platform downloads resume in/);
   assert.match(page, /data-download-reopened[^>]*role="status"[^>]*hidden/);
