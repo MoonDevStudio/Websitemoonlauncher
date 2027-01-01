@@ -104,7 +104,7 @@ module.exports = async function handler(req, res) {
     if (isPlatformDownloadMaintenanceActive(platform)) {
       res.setHeader("Cache-Control", "no-store");
       return res.status(503).json({
-        error: "Android downloads remain under maintenance."
+        error: "Downloads are temporarily unavailable during scheduled maintenance."
       });
     }
 

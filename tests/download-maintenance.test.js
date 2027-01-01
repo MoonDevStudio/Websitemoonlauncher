@@ -11,8 +11,8 @@ const {
 const releaseDownloadHandler = require("../api/release-download");
 const downloadMaintenanceHandler = require("../api/download-maintenance");
 
-test("download maintenance ends at 14:02 WIB on December 20, 2026", () => {
-  assert.equal(resumesAt, "2026-12-20T14:02:00+07:00");
+test("all platform downloads resume at midnight WIB on January 10, 2027", () => {
+  assert.equal(resumesAt, "2027-01-10T00:00:00+07:00");
   assert.ok(readFileSync("download.html", "utf8").includes(`datetime="${resumesAt}"`));
   assert.equal(isDownloadMaintenanceActive(resumesAtTimestamp - 1), true);
   assert.equal(isDownloadMaintenanceActive(resumesAtTimestamp), false);
@@ -25,8 +25,12 @@ test("download maintenance ends at 14:02 WIB on December 20, 2026", () => {
   assert.deepEqual(getDownloadMaintenanceStatus(resumesAtTimestamp).platforms, {
     windows: false,
     linux: false,
-    android: true
+    android: false
   });
+  for (const platform of ["windows", "linux", "android"]) {
+    assert.equal(isPlatformDownloadMaintenanceActive(platform, resumesAtTimestamp - 1), true);
+    assert.equal(isPlatformDownloadMaintenanceActive(platform, resumesAtTimestamp), false);
+  }
 });
 
 function createResponse() {
@@ -79,47 +83,8 @@ test("download endpoint blocks all assets before the scheduled resume time", asy
   assert.match(response.body.error, /scheduled maintenance/);
 });
 
-test("download endpoint keeps Android APKs blocked after Windows and Linux resume", async () => {
-  const originalNow = Date.now;
-  const originalFetch = global.fetch;
-  const originalToken = process.env.GITHUB_TOKEN;
-  const response = createResponse();
-  let fetchCount = 0;
-
-  Date.now = () => resumesAtTimestamp + 1;
-  global.fetch = async () => {
-    fetchCount += 1;
-    return {
-      ok: true,
-      json: async () => ({
-        draft: false,
-        assets: [{ id: 456, name: "moon-launcher.apk", state: "uploaded" }]
-      })
-    };
-  };
-  process.env.GITHUB_TOKEN = "test-token";
-  try {
-    await releaseDownloadHandler({
-      method: "GET",
-      query: { releaseId: "123", assetId: "456" }
-    }, response);
-  } finally {
-    Date.now = originalNow;
-    global.fetch = originalFetch;
-    if (originalToken === undefined) delete process.env.GITHUB_TOKEN;
-    else process.env.GITHUB_TOKEN = originalToken;
-  }
-
-  assert.equal(response.statusCode, 503);
-  assert.equal(response.body.error, "Android downloads remain under maintenance.");
-  assert.equal(response.headers["Cache-Control"], "no-store");
-  assert.equal(fetchCount, 1);
-});
-
-test("Windows and Linux downloads resume at the scheduled time", () => {
-  assert.equal(isPlatformDownloadMaintenanceActive("windows", resumesAtTimestamp), false);
-  assert.equal(isPlatformDownloadMaintenanceActive("linux", resumesAtTimestamp), false);
-  assert.equal(isPlatformDownloadMaintenanceActive("android", resumesAtTimestamp), true);
+test("Android APK downloads resume at the scheduled time", () => {
+  assert.equal(isPlatformDownloadMaintenanceActive("android", resumesAtTimestamp), false);
 });
 
 test("Windows and Linux assets redirect after scheduled maintenance", async () => {
@@ -130,7 +95,11 @@ test("Windows and Linux assets redirect after scheduled maintenance", async () =
   process.env.GITHUB_TOKEN = "test-token";
 
   try {
-    for (const [assetId, assetName] of [["456", "moon-launcher.exe"], ["789", "moon-launcher.AppImage"]]) {
+    for (const [assetId, assetName] of [
+      ["456", "moon-launcher.exe"],
+      ["789", "moon-launcher.AppImage"],
+      ["987", "moon-launcher.apk"]
+    ]) {
       let fetchCount = 0;
       global.fetch = async () => {
         fetchCount += 1;
@@ -186,6 +155,9 @@ test("download status endpoint returns an uncached status", async () => {
 test("download page shows a live countdown", () => {
   const page = readFileSync("download.html", "utf8");
   assert.match(page, /data-download-countdown role="timer"/);
+  assert.match(page, /All platform downloads resume in/);
+  assert.match(page, /data-download-reopened[^>]*role="status"[^>]*hidden/);
+  assert.match(page, /Moon Launcher terbaru new/);
   assert.match(readFileSync("assets/site.js", "utf8"), /setInterval\(\(\) => \{\s*if \(!update\(\)\) return;/);
 });
 

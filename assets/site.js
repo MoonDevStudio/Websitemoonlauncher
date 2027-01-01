@@ -340,6 +340,7 @@
   function showMaintenanceFallback(message) {
     maintenancePlatforms = { windows: true, linux: true, android: true };
     updatePlatformMaintenanceClasses();
+    if (downloadReopenedNotice) downloadReopenedNotice.hidden = true;
     const notice = downloadsRoot?.querySelector("[data-download-maintenance]");
     const noticeMessage = notice?.querySelector("[data-download-maintenance-message]");
     if (notice) notice.hidden = false;
@@ -364,6 +365,7 @@
     const notice = downloadMaintenanceNotice;
     const hasMaintenance = Object.values(maintenancePlatforms).some(Boolean);
     if (notice) notice.hidden = !hasMaintenance;
+    if (downloadReopenedNotice) downloadReopenedNotice.hidden = hasMaintenance;
     if (!notice || !hasMaintenance) return;
 
     const countdownLine = notice.querySelector(".download-countdown-line");
@@ -379,16 +381,16 @@
         hourCycle: "h23",
         timeZone: "Asia/Jakarta"
       }).format(new Date(status.resumesAt));
-      noticeMessage.textContent = `Windows and Linux downloads will resume automatically on ${releaseDate} WIB. Android downloads remain under maintenance.`;
+      noticeMessage.textContent = `All platform downloads will resume automatically on ${releaseDate} WIB.`;
     } else if (noticeMessage) {
-      noticeMessage.textContent = "Windows and Linux downloads are online. Android downloads remain under maintenance.";
+      noticeMessage.textContent = "All platform downloads are now open.";
     }
 
     const releaseState = document.querySelector("[data-release-state]");
     if (releaseState) {
       releaseState.textContent = status.active
-        ? "Windows, Linux, and Android downloads are temporarily unavailable"
-        : "Windows and Linux online · Android under maintenance";
+        ? "All platform downloads are temporarily unavailable"
+        : "Moon Launcher terbaru new · downloads available";
     }
     document.querySelectorAll("[data-download-platform]").forEach(card => {
       const target = card.querySelector("[data-assets]");
@@ -396,9 +398,7 @@
       if (!target || !maintenancePlatforms[platform]) return;
       const empty = document.createElement("p");
       empty.className = "empty-release";
-      empty.textContent = status.active
-        ? "Download links will return automatically when scheduled maintenance ends."
-        : "Android downloads remain temporarily unavailable.";
+      empty.textContent = "Download links will return automatically when scheduled maintenance ends.";
       target.replaceChildren(empty);
       const platformStatus = card.querySelector("[data-platform-release]");
       if (platformStatus) platformStatus.textContent = "Under maintenance";
@@ -415,9 +415,7 @@
       if (maintenancePlatforms[platform]) {
         const empty = document.createElement("p");
         empty.className = "empty-release";
-        empty.textContent = platform === "android"
-          ? "Android downloads remain temporarily unavailable."
-          : "Download links will return automatically when scheduled maintenance ends.";
+        empty.textContent = "Download links will return automatically when scheduled maintenance ends.";
         target.replaceChildren(empty);
         if (state) state.textContent = "Under maintenance";
         return;
@@ -529,9 +527,7 @@
       if (maintainedAssets?.length) {
         const note = document.createElement("p");
         note.className = "maintenance-inline";
-        note.textContent = maintenancePlatforms.windows || maintenancePlatforms.linux
-          ? "Downloads remain under scheduled maintenance."
-          : "Android downloads remain under maintenance.";
+        note.textContent = "Downloads remain under scheduled maintenance.";
         article.append(note);
       }
       if (release.html_url) {
@@ -549,6 +545,7 @@
 
   const downloadsRoot = document.querySelector("[data-downloads-root]");
   const downloadMaintenanceNotice = downloadsRoot?.querySelector("[data-download-maintenance]");
+  const downloadReopenedNotice = downloadsRoot?.querySelector("[data-download-reopened]");
   const changelogRoot = document.querySelector("[data-changelog]");
   const homeReleaseTargets = document.querySelectorAll("[data-home-release]");
   const hasDownloadStatusTargets = Boolean(downloadsRoot || changelogRoot || homeReleaseTargets.length);
