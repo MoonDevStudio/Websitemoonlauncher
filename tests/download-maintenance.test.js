@@ -158,6 +158,8 @@ test("download page shows a live countdown", () => {
   assert.match(page, /All platform downloads resume in/);
   assert.match(page, /data-download-reopened[^>]*role="status"[^>]*hidden/);
   assert.match(page, /Moon Launcher terbaru new/);
+  assert.match(page, /class="download-countdown"[^>]*role="timer"/);
+  assert.match(readFileSync("assets/site.css", "utf8"), /\.download-countdown\s*\{[^}]*font:\s*600\s+clamp\(36px,\s*7vw,\s*76px\)/);
   assert.match(readFileSync("assets/site.js", "utf8"), /setInterval\(\(\) => \{\s*if \(!update\(\)\) return;/);
 });
 
