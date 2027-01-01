@@ -11,8 +11,8 @@ const {
 const releaseDownloadHandler = require("../api/release-download");
 const downloadMaintenanceHandler = require("../api/download-maintenance");
 
-test("all platform downloads resume at midnight WIB on January 10, 2027", () => {
-  assert.equal(resumesAt, "2027-01-10T00:00:00+07:00");
+test("all platform downloads resume at 06:00 WIB on January 10, 2027", () => {
+  assert.equal(resumesAt, "2027-01-10T06:00:00+07:00");
   assert.ok(readFileSync("download.html", "utf8").includes(`datetime="${resumesAt}"`));
   assert.equal(isDownloadMaintenanceActive(resumesAtTimestamp - 1), true);
   assert.equal(isDownloadMaintenanceActive(resumesAtTimestamp), false);

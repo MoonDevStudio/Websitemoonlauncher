@@ -19,7 +19,7 @@ Windows, Linux, and Android builds are available from the website. Android is a 
 
 Shared presentation and behavior live in `assets/site.css` and `assets/site.js`. Product claims follow the public launcher README; unverified mod-loader support is not shown as confirmed.
 
-Scheduled download availability is configured in `lib/download-maintenance.js`. All Windows, Linux, and Android downloads remain unavailable until January 10, 2027 at 00:00 WIB. The status endpoint drives the live countdown and reopening message; the download endpoint enforces the schedule server-side.
+Scheduled download availability is configured in `lib/download-maintenance.js`. All Windows, Linux, and Android downloads remain unavailable until January 10, 2027 at 06:00 WIB. The status endpoint drives the live countdown and reopening message; the download endpoint enforces the schedule server-side.
 
 The public Download page currently provides release downloads only. It has no VirusTotal lookup, file-upload, or scan controls, and visiting the page does not upload files or trigger scan emails.
 
